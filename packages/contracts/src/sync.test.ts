@@ -36,9 +36,54 @@ const snapshot = {
   checkinRadiusMeters: 100,
   routes: [],
   prospects: [prospect],
+  loans: [],
+  products: [],
+}
+
+const material = {
+  id: id(10),
+  name: 'Geladeira Vertical',
+  category: 'Refrigeração',
+  active: true,
+  createdAt: STAMP,
+  updatedAt: STAMP,
+}
+const loan = {
+  id: id(11),
+  materialId: id(10),
+  customerId: id(12),
+  serialNumber: 'PAT-100',
+  installedAt: '2026-01-01',
+  endedAt: null,
+  createdAt: STAMP,
+  updatedAt: STAMP,
+  material,
+}
+const product = {
+  id: id(13),
+  sku: 'COLA-2L',
+  name: 'Refrigerante Cola 2 L',
+  category: 'Bebidas',
+  unitPriceCents: 949,
+  referenceStock: 10,
+  imageUrl: null,
+  active: true,
+  createdAt: STAMP,
+  updatedAt: STAMP,
 }
 
 describe('syncSnapshotSchema', () => {
+  it('traz os Comodatos ativos (com o Material) e os Produtos para trabalhar sem rede', () => {
+    const parsed = syncSnapshotSchema.parse({ ...snapshot, loans: [loan], products: [product] })
+    expect(parsed.loans[0]?.material.name).toBe('Geladeira Vertical')
+    expect(parsed.products[0]?.unitPriceCents).toBe(949)
+  })
+
+  it('o snapshot sem Comodatos e Produtos é recusado: o app precisa deles offline', () => {
+    const { loans: _loans, products: _products, ...old } = snapshot
+    expect(syncSnapshotSchema.safeParse(old).success).toBe(false)
+  })
+
   it('aceita o snapshot com o raio, as rotas e as Prospecções do Vendedor', () => {
     expect(syncSnapshotSchema.safeParse(snapshot).success).toBe(true)
   })

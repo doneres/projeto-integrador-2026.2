@@ -1,12 +1,22 @@
 import { problemaSchema, syncSnapshotSchema } from '@axis/contracts'
-import { and, asc, desc, eq, inArray } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray, isNull } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import type { ZodTypeProvider } from 'fastify-type-provider-zod'
 import { requireRole } from '../access/scope'
 import { toCustomer } from '../customers/to-customer'
-import { customers, routes, systemSettings, visits } from '../db/schema'
+import {
+  customers,
+  loans,
+  posMaterials,
+  products,
+  routes,
+  systemSettings,
+  visits,
+} from '../db/schema'
 import { ApiError } from '../errors'
+import { toProduct } from '../orders/to-order'
 import { addCalendarDays, calendarDateInSaoPaulo } from '../time/calendar-date'
+import { toLoan, toPosMaterial } from './pos'
 import { toRoute, toRouteVisit } from './to-route'
 
 /**
@@ -24,7 +34,7 @@ export async function syncRoutes(app: FastifyInstance) {
         tags: ['sync'],
         summary: 'Snapshot do Vendedor: rotas de hoje e amanhã, raio e Prospecções',
         description:
-          'Rotas de hoje e de amanhã (fuso America/Sao_Paulo) com as Visitas e os Clientes, o raio do Check-in e as Prospecções que o próprio Vendedor cadastrou, com o estado e o motivo da rejeição. Dia sem rota não é erro: a lista vem sem ele. Comodatos e Produtos entram quando existirem.',
+          'Rotas de hoje e de amanhã (fuso America/Sao_Paulo) com as Visitas e os Clientes, o raio do Check-in e as Prospecções que o próprio Vendedor cadastrou, com o estado e o motivo da rejeição. Dia sem rota não é erro: a lista vem sem ele. Também os Comodatos ativos dos Clientes dessas rotas e os Produtos ativos, para auditar e vender sem rede.',
         security: [{ bearerAuth: [] }],
         response: {
           200: syncSnapshotSchema,
@@ -71,6 +81,19 @@ export async function syncRoutes(app: FastifyInstance) {
             .orderBy(asc(visits.position), asc(visits.id))
         : []
 
+      const customerIds = [...new Set(visitRows.map((row) => row.customer.id))]
+      const [loanRows, productRows] = await Promise.all([
+        customerIds.length
+          ? app.db
+              .select({ loan: loans, material: posMaterials })
+              .from(loans)
+              .innerJoin(posMaterials, eq(loans.materialId, posMaterials.id))
+              .where(and(inArray(loans.customerId, customerIds), isNull(loans.endedAt)))
+              .orderBy(asc(posMaterials.name), asc(loans.serialNumber))
+          : [],
+        app.db.select().from(products).where(eq(products.active, true)).orderBy(asc(products.name)),
+      ])
+
       return {
         generatedAt: now.toISOString(),
         checkinRadiusMeters: settings.checkinRadiusMeters,
@@ -81,6 +104,11 @@ export async function syncRoutes(app: FastifyInstance) {
             .map((row) => toRouteVisit(row.visit, row.customer)),
         })),
         prospects: prospectRows.map(toCustomer),
+        loans: loanRows.map(({ loan, material }) => ({
+          ...toLoan(loan),
+          material: toPosMaterial(material),
+        })),
+        products: productRows.map(toProduct),
       }
     },
   )

@@ -30,6 +30,18 @@ export function createDiskStorage(root: string): PhotoStorage {
   }
 }
 
+/** Memória: para os testes, que não devem escrever em disco. */
+export function createMemoryStorage(): PhotoStorage & { files: Map<string, Uint8Array> } {
+  const files = new Map<string, Uint8Array>()
+  return {
+    files,
+    async put(key, bytes) {
+      files.set(key, bytes)
+      return key
+    },
+  }
+}
+
 export type CloudinaryConfig = { cloudName: string; apiKey: string; apiSecret: string }
 
 /**

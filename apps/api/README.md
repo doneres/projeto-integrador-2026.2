@@ -134,6 +134,20 @@ Cuidados:
 - `GET /v1/customers` pagina e aceita `search` (nome fantasia, razão social ou CPF/CNPJ), `status`, `origin`, `district`, `sortBy` e `order`. Só o Coordenador cadastra (`POST`), edita (`PUT`) e inativa ou reativa (`PATCH .../status`) clientes da própria Equipe, sempre com coordenadas. Não existe exclusão.
 - `buildApp` aceita `now`, um relógio injetável: os testes o usam para provar o corte do dia em São Paulo.
 
+## Execução da Visita (Vendedor)
+
+Todas as escritas são do Vendedor dono da Visita (outro Vendedor recebe 404, a gestão 403) e **idempotentes**, porque o app as reenvia pela fila de envio (os ids nascem no aparelho).
+
+| Rota | O que faz |
+|---|---|
+| `POST /v1/visits/{id}/check-in` | Calcula a distância ao Cliente e a situação (No Local ou Fora do Raio) com o raio dos Parâmetros (RN01). Fora do raio exige `justification` (422 `JUSTIFICATIVA_OBRIGATORIA`); `mocked: true` é recusado (422 `POSICAO_SIMULADA`). Reenviar o mesmo `occurredAt` devolve a Visita; outro horário é 409. |
+| `PUT /v1/visits/{id}/audit` | Grava os itens da Auditoria (um por Comodato ativo do Cliente); auditar de novo o mesmo Comodato atualiza. Exige a Visita em andamento. |
+| `POST /v1/visits/{id}/photos` | Foto em base64 (JPEG, até 2 MB), ligada a um item pelo `auditItemId`. Grava pela porta de storage (disco em `STORAGE_DIR`, Cloudinary se as três variáveis existirem). |
+| `POST /v1/visits/{id}/check-out` | Fecha com o Desfecho. Confere a RN03 (422 `RN03`), "Venda realizada" exige Pedido e "Apenas auditoria" exige itens auditados. |
+| `POST /v1/orders` | Aceita `id` opcional do aparelho: reenviar o mesmo Pedido devolve o mesmo, sem duplicar. |
+
+O `GET /v1/sync/snapshot` também traz os **Comodatos ativos** dos Clientes das rotas e os **Produtos ativos**, para o app auditar e vender sem rede.
+
 ## Migrations
 
 As migrations ficam em `drizzle/` e rodam ao subir a API, antes de escutar, pela `DATABASE_URL_UNPOOLED`.
