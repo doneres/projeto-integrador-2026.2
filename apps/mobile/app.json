@@ -3,7 +3,7 @@
     "name": "AXIS",
     "slug": "axis",
     "scheme": "axis",
-    "version": "0.0.0",
+    "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "android": {
@@ -14,8 +14,30 @@
     },
     "plugins": [
       "expo-router",
-      ["expo-build-properties", { "android": { "minSdkVersion": 26 } }],
-      "expo-secure-store"
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 26,
+            "usesCleartextTraffic": true
+          }
+        }
+      ],
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "O AXIS usa a sua localização para confirmar que você está no Cliente no check-in da Visita."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "O AXIS usa a câmera para fotografar os materiais de PDV na auditoria da Visita.",
+          "photosPermission": false,
+          "microphonePermission": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

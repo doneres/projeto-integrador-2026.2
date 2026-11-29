@@ -70,12 +70,42 @@ Nas rotas de teste, a primeira Visita é o Cliente de demonstração da Equipe, 
 
 ## Rota do dia
 
-- A tela inicial lê `GET /v1/routes/today` por `RouteRepository` (`src/repositories/route-repository.ts`); nenhuma tela chama `fetch`. Trocar a implementação online por SQLite e fila (#27) não muda as telas.
-- Dia sem rota (404 `SEM_ROTA_HOJE`) vira `null` no repositório e o estado vazio na tela; qualquer outro erro vira o aviso com "Tentar de novo". A leitura espera até 90 s (API no Render Free dorme).
-- Cada Visita mostra o Cliente, o endereço e o estado (Pendente, Em andamento, Concluída, Não realizada) em texto e ícone, num bloco só para o leitor de tela. Por enquanto o item só mostra: o toque para abrir a Visita entra com o check-in.
-- **Rota atualizada às HH:mm:** a tela mostra a hora da última leitura bem-sucedida (relógio `AppData.now`), lida por extenso no TalkBack ("9 horas e 5 minutos"). A rota é lida ao abrir a tela (o login leva a ela), ao voltar ao foreground **com rede** (`expo-network`) e no botão **Atualizar**. **Não há leitura em intervalo.** Os gatilhos e a hora vivem em `useTodayRoute` (hooks sobre o repositório), então o snapshot offline (#27) entra sem mudar a tela.
-- Sem rede, uma leitura que falha não apaga a rota: ela continua na tela com a hora antiga e um aviso. A atualização não troca uma Visita em andamento (`reconcileRoute`); quando a fila existir, Visitas com operação pendente entram na mesma regra.
-- Nos testes, `createFakeAppData(auth, routes, { connectivity, now })` aceita um repositório de rota, uma rede e um relógio falsos, e `test/route-fixtures.ts` monta rotas nos quatro estados.
+- A tela inicial lê o **snapshot** (`GET /v1/sync/snapshot`) por `RouteRepository` + `SnapshotRepository` (`src/repositories`); nenhuma tela chama `fetch`. A rota de hoje é a do snapshot cuja data é hoje em São Paulo; sem rota, estado vazio.
+- Cada leitura bem-sucedida **guarda o snapshot no aparelho** (arquivo, por Vendedor): rota de hoje e de amanhã, Clientes, **Comodatos ativos, Produtos** e raio do check-in. **Sem rede** (ou com a API fora do prazo de 90 s) a rota vem do último snapshot guardado, com a hora dele em "Rota atualizada às", e o app segue trabalhando.
+- Cada Visita mostra o Cliente, o endereço, o estado (Pendente, Em andamento, Concluída, Não realizada) e, se já houve trabalho nela, o chip **Sincronizada / Aguardando envio / Erro no envio**. Tocar abre a Visita.
+- **Rota atualizada às HH:mm:** hora da última leitura do servidor, lida por extenso no TalkBack. A rota é lida ao abrir a tela, ao voltar ao foreground **com rede** e no botão **Atualizar**. **Não há leitura em intervalo.**
+- A atualização não troca uma Visita em andamento (`reconcileRoute`), e o que o Vendedor já fez no aparelho vale mais que o snapshot (`visitWithWork`).
+- Nos testes, `createFakeAppData(auth, routes, { connectivity, now, sendQueue })` aceita repositório de rota, rede, relógio e fila falsos, e `test/route-fixtures.ts` monta rotas nos quatro estados.
+
+## Executar a Visita (check-in → auditoria → Pedido → check-out)
+
+Tela `/visita/[id]` (`src/screens/visit-screen.tsx`):
+
+1. **Check-in** com o GPS (`expo-location`). O app calcula a distância ao Cliente e compara com o raio do snapshot: **No Local** segue direto; **Fora do Raio** pede justificativa (a Flag aparece para o Coordenador). Posição `mocked` (app de localização falsa, só Android) é recusada (RN01).
+2. **Auditoria de PDV:** estado de cada Comodato ativo (Íntegro, Avariado, Ausente, Manutenção). Ausente exige justificativa; Avariado e Manutenção exigem **Foto do item** (câmera, `expo-image-picker`, reduzida a 1280 px JPEG); a Visita auditada exige ao menos uma Foto (RN03). A Foto só é liberada depois de salvar a auditoria.
+3. **Pedido de reposição** com o catálogo do snapshot (preço congelado pelo servidor na emissão).
+4. **Check-out** com o Desfecho (Venda realizada exige Pedido; Apenas auditoria exige itens auditados; Cliente fechado e Não realizada exigem justificativa).
+
+### Fila de envio (offline simples)
+
+Cada passo é gravado no aparelho (`VisitWorkRepository`, `src/repositories/visit-work.ts`) e enviado pelo `Outbox` (`src/repositories/outbox.ts`) **em ordem por Visita**: check-in → auditoria → Fotos → Pedido → check-out. A API é idempotente por id (gerado no aparelho), então reenviar nunca duplica.
+
+- **Sem rede:** tudo fica gravado e "Aguardando envio"; a fila tenta de novo ao voltar ao foreground, a cada 15 s e no botão **Enviar agora**. É o modo avião da demonstração.
+- **Recusa do servidor** (por exemplo, Cliente inativado: `CLIENTE_NAO_ATIVO`): o passo vira **Erro** com o motivo, **trava os passos seguintes dessa Visita** (as outras seguem) e o Vendedor escolhe **Tentar de novo** ou **Descartar** (leva junto o que depende dele). É o cenário "o servidor vence".
+- Quando a fila esvazia com sucesso, o Score é relido (`useSellerScore`, #72).
+- Não usa SQLite (ADR 0002 previa; trocado por arquivos JSON, mais simples): o contrato `SendQueue` e as telas não mudam se um dia ele entrar.
+
+## Gerar o APK (Android)
+
+O check-in "No Local" só vale em aparelho real (RN01 recusa GPS simulado), então a banca usa o APK. O perfil `preview` de `eas.json` gera APK; o `app.json` já libera `http://` (a API da banca roda no notebook, sem HTTPS) e as permissões de localização e câmera.
+
+```bash
+cd apps/mobile
+npx eas-cli login                       # conta Expo do grupo
+npx eas-cli build -p android --profile preview
+```
+
+Instale o APK pelo link que o EAS devolver (ou `adb install app.apk`). No login, **toque longo no logo AXIS** e informe `http://<IP do notebook>:3000`. Sem conta Expo, dá para rodar no Expo Go (`pnpm start`), sabendo que ele não prova a RN01.
 
 ## Minhas prospecções
 

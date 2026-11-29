@@ -38,7 +38,7 @@ export function useTodayRoute() {
     (route: RouteDetail | null) => {
       onScreen.current = route
       hasData.current = true
-      setUpdatedAt(data.now())
+      setUpdatedAt(data.routes.readAt?.() ?? data.now())
       setRefreshError(null)
       setState(route && route.visits.length > 0 ? { status: 'ready', route } : { status: 'empty' })
       inFlight.current = false

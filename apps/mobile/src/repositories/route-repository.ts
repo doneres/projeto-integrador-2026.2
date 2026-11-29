@@ -1,31 +1,45 @@
-import { type RouteDetail, routeDetailSchema } from '@axis/contracts'
-import { type ApiClient, ApiRequestError } from '@/services/api-client'
-
-/** O Render Free dorme em 15 min e leva cerca de um minuto para acordar: a leitura espera até 90 s. */
-export const ROUTE_TIMEOUT_MS = 90_000
+import type { RouteDetail } from '@axis/contracts'
+import { NetworkError, RequestTimeoutError } from '@/services/api-client'
+import type { SnapshotRepository } from './snapshot-repository'
 
 export type RouteRepository = {
   /** A rota de hoje do Vendedor com Visitas e Clientes, ou `null` se o Coordenador não montou uma. */
   today(): Promise<RouteDetail | null>
+  /**
+   * Quando a rota devolvida por último foi lida do servidor. Com o app offline a rota vem do
+   * snapshot guardado, e esta é a hora dele, não a de agora.
+   */
+  readAt?(): Date | null
 }
 
-export function createRouteRepository(api: Pick<ApiClient, 'request'>): RouteRepository {
+/** Data de calendário de hoje no fuso de São Paulo (UTC-3, sem horário de verão desde 2019). */
+export function todayInSaoPaulo(now: Date): string {
+  return new Date(now.getTime() - 3 * 60 * 60 * 1000).toISOString().slice(0, 10)
+}
+
+/**
+ * Rota do dia lida do snapshot. Sem rede (ou com a API fora do prazo), usa o último snapshot
+ * guardado, para o Vendedor seguir trabalhando; sem snapshot guardado, a falha aparece.
+ */
+export function createRouteRepository(
+  snapshots: Pick<SnapshotRepository, 'refresh' | 'cached'>,
+  now: () => Date = () => new Date(),
+): RouteRepository {
+  let lastReadAt: Date | null = null
   return {
     async today() {
+      let result: Awaited<ReturnType<SnapshotRepository['refresh']>> | null
       try {
-        const response = await api.request('/v1/routes/today', { timeoutMs: ROUTE_TIMEOUT_MS })
-        return routeDetailSchema.parse(response)
+        result = await snapshots.refresh()
       } catch (error) {
-        // Código de erro da própria API (apps/api, GET /v1/routes/today), por isso em português.
-        if (
-          error instanceof ApiRequestError &&
-          error.status === 404 &&
-          error.code === 'SEM_ROTA_HOJE'
-        ) {
-          return null
-        }
-        throw error
+        if (!(error instanceof NetworkError || error instanceof RequestTimeoutError)) throw error
+        result = await snapshots.cached()
+        if (!result) throw error
       }
+      lastReadAt = result.readAt
+      const today = todayInSaoPaulo(now())
+      return result.snapshot.routes.find((route) => route.date === today) ?? null
     },
+    readAt: () => lastReadAt,
   }
 }
