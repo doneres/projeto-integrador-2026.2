@@ -4,6 +4,7 @@ import { AccessibilityInfo, ActivityIndicator, ScrollView, Text, View } from 're
 import { Button } from '@/components/button'
 import { Notice } from '@/components/notice'
 import { ProspectRow } from '@/components/prospect-row'
+import { StatusBarSpacer } from '@/components/status-bar-spacer'
 import { useProspects } from '@/hooks/use-prospects'
 import { colors } from '@/theme/colors'
 
@@ -25,6 +26,7 @@ export function ProspectsScreen() {
 
   return (
     <ScrollView className="flex-1 bg-background" contentContainerClassName="gap-3 px-6 py-8">
+      <StatusBarSpacer />
       <Text accessibilityRole="header" className="text-xl font-semibold text-text">
         Minhas prospecções
       </Text>

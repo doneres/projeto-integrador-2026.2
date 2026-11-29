@@ -4,6 +4,7 @@ import { AccessibilityInfo, ActivityIndicator, ScrollView, Text, View } from 're
 import { Button } from '@/components/button'
 import { Notice } from '@/components/notice'
 import { RouteFreshness } from '@/components/route-freshness'
+import { StatusBarSpacer } from '@/components/status-bar-spacer'
 import { VisitRow } from '@/components/visit-row'
 import { useSession } from '@/hooks/session'
 import { useTodayRoute } from '@/hooks/use-today-route'
@@ -30,6 +31,7 @@ export function HomeScreen() {
 
   return (
     <ScrollView className="flex-1 bg-background" contentContainerClassName="gap-3 px-6 py-8">
+      <StatusBarSpacer />
       <Text accessibilityRole="header" className="text-3xl font-bold text-primary">
         AXIS
       </Text>

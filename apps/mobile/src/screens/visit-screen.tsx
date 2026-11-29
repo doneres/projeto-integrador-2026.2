@@ -2,6 +2,7 @@ import { router } from 'expo-router'
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native'
 import { Button } from '@/components/button'
 import { Notice } from '@/components/notice'
+import { StatusBarSpacer } from '@/components/status-bar-spacer'
 import { SyncChip } from '@/components/sync-chip'
 import { VISIT_STATUS_LABEL } from '@/components/visit-row'
 import { useSession } from '@/hooks/session'
@@ -32,6 +33,7 @@ function VisitBody({ context }: { context: VisitContext }) {
 
   return (
     <ScrollView className="flex-1 bg-background" contentContainerClassName="gap-4 px-6 py-8">
+      <StatusBarSpacer />
       <Button
         title="Voltar à rota"
         variant="secondary"
