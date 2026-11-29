@@ -33,6 +33,8 @@ export type Order = z.infer<typeof orderSchema>
  * (RN04). O preço vem do Produto, nunca do corpo.
  */
 export const createOrderBodySchema = z.object({
+  /** Gerado no aparelho: reenviar o mesmo Pedido (fila de envio) não o duplica. */
+  id: idSchema.optional(),
   visitId: idSchema,
   items: z
     .array(z.object({ productId: idSchema, quantity: orderItemSchema.shape.quantity }))

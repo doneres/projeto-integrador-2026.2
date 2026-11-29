@@ -28,7 +28,7 @@ export class RequestTimeoutError extends Error {
 }
 
 export type RequestOptions = {
-  method?: 'GET' | 'POST'
+  method?: 'GET' | 'POST' | 'PUT'
   body?: unknown
   /** Padrão `true`: anexa o token e trata 401 como sessão vencida. O login passa `false`. */
   authenticated?: boolean

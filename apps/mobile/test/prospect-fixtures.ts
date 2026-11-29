@@ -27,5 +27,12 @@ export function prospect(
 
 /** Snapshot sem rotas, só com as Prospecções dadas. */
 export function snapshotWith(prospects: Prospect[]): SyncSnapshot {
-  return { generatedAt: STAMP, checkinRadiusMeters: 100, routes: [], prospects }
+  return {
+    generatedAt: STAMP,
+    checkinRadiusMeters: 100,
+    routes: [],
+    prospects,
+    loans: [],
+    products: [],
+  }
 }

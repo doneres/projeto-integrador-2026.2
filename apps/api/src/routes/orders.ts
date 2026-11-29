@@ -47,6 +47,21 @@ export async function orderRoutes(app: FastifyInstance) {
       requireRole(request.user, 'seller')
       const { visitId, items } = request.body
 
+      // Reenvio da fila: o Pedido com este id já foi gravado, então devolve o mesmo.
+      if (request.body.id) {
+        const [sent] = await app.db
+          .select()
+          .from(salesOrders)
+          .where(eq(salesOrders.id, request.body.id))
+        if (sent) {
+          if (sent.visitId !== visitId) {
+            throw new ApiError(409, 'CONFLITO', 'Este identificador de Pedido já está em uso')
+          }
+          const rows = await app.db.select().from(orderItems).where(eq(orderItems.orderId, sent.id))
+          return reply.code(201).send(toOrder(sent, rows))
+        }
+      }
+
       const [target] = await app.db
         .select({ visit: visits, customer: customers })
         .from(visits)
@@ -85,7 +100,7 @@ export async function orderRoutes(app: FastifyInstance) {
       const order = await app.db.transaction(async (tx) => {
         const [created] = await tx
           .insert(salesOrders)
-          .values({ id: uuidv7(), visitId, occurredAt: app.now() })
+          .values({ id: request.body.id ?? uuidv7(), visitId, occurredAt: app.now() })
           .returning()
         const orderRow = created as typeof salesOrders.$inferSelect
         const rows = await tx

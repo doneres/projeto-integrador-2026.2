@@ -7,6 +7,8 @@ import { RouteFreshness } from '@/components/route-freshness'
 import { VisitRow } from '@/components/visit-row'
 import { useSession } from '@/hooks/session'
 import { useTodayRoute } from '@/hooks/use-today-route'
+import { useAllVisitWork } from '@/hooks/use-visit-work'
+import { syncStateOf, visitWithWork } from '@/hooks/visit-flow'
 import { colors } from '@/theme/colors'
 
 const LOADING_MESSAGE = 'Carregando a rota do dia…'
@@ -15,6 +17,7 @@ const EMPTY_MESSAGE = 'Sem rota hoje. Quando o Coordenador montar a sua rota, el
 export function HomeScreen() {
   const { state: session, signOut } = useSession()
   const { state, updatedAt, refreshing, refreshError, refresh, retry } = useTodayRoute()
+  const works = useAllVisitWork()
   const name = session.status === 'signedIn' ? session.session.user.name : null
 
   // O VoiceOver ignora accessibilityLiveRegion, que só vale no Android: anunciamos à mão.
@@ -77,7 +80,17 @@ export function HomeScreen() {
       ) : null}
 
       {state.status === 'ready'
-        ? state.route.visits.map((visit) => <VisitRow key={visit.id} visit={visit} />)
+        ? state.route.visits.map((visit) => {
+            const work = works.find((candidate) => candidate.visitId === visit.id)
+            return (
+              <VisitRow
+                key={visit.id}
+                visit={visitWithWork(visit, work)}
+                sync={syncStateOf(work)}
+                onPress={() => router.push({ pathname: '/visita/[id]', params: { id: visit.id } })}
+              />
+            )
+          })
         : null}
 
       <View className="mt-4 gap-3">

@@ -70,3 +70,57 @@ export function rn03Violations(audit: Pick<VisitAudit, 'items' | 'photos'>): str
   }
   return problems
 }
+
+/**
+ * Corpo do PUT /v1/visits/{id}/audit: os itens auditados na Visita. Os ids nascem no aparelho (a
+ * Foto aponta para o item por eles) e reenviar o mesmo corpo não duplica nada.
+ */
+export const auditItemInputSchema = z
+  .object({
+    id: idSchema,
+    loanId: idSchema,
+    condition: conditionSchema,
+    justification: z.string().trim().max(500).optional(),
+    occurredAt: instanteSchema,
+  })
+  .superRefine((item, ctx) => {
+    if (item.condition === 'missing' && !item.justification) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['justification'],
+        message: 'Informe a justificativa do item ausente',
+      })
+    }
+  })
+export type AuditItemInput = z.infer<typeof auditItemInputSchema>
+
+export const saveAuditBodySchema = z.object({
+  items: z
+    .array(auditItemInputSchema)
+    .min(1, 'Audite ao menos um item')
+    .max(50)
+    .refine(
+      (items) => new Set(items.map((item) => item.loanId)).size === items.length,
+      'Cada Comodato é auditado uma vez por Visita',
+    ),
+})
+export type SaveAuditBody = z.infer<typeof saveAuditBodySchema>
+
+/** Limite do arquivo da Foto já reduzida pelo app (1280 px, JPEG), em bytes. */
+export const MAX_PHOTO_BYTES = 2 * 1024 * 1024
+
+/**
+ * Corpo do POST /v1/visits/{id}/photos: a Foto em base64. O `id` nasce no aparelho, então
+ * reenviar não duplica.
+ */
+export const uploadPhotoBodySchema = z.object({
+  id: idSchema,
+  auditItemId: idSchema.nullable().optional(),
+  takenAt: instanteSchema,
+  contentType: z.enum(['image/jpeg', 'image/png']).default('image/jpeg'),
+  dataBase64: z
+    .string()
+    .min(1)
+    .max(Math.ceil((MAX_PHOTO_BYTES * 4) / 3) + 8),
+})
+export type UploadPhotoBody = z.infer<typeof uploadPhotoBodySchema>

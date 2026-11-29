@@ -1,11 +1,13 @@
 import { type Problema, type SyncSnapshot, syncSnapshotSchema } from '@axis/contracts'
+import { eq } from 'drizzle-orm'
+import { v7 as uuidv7 } from 'uuid'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { TEST_JWT_SECRET } from '../../test/support/config'
 import { createTestDatabase, type TestDatabase } from '../../test/support/database'
 import { insertCustomer, insertRoute } from '../../test/support/factories'
 import { bearer, createWorld } from '../../test/support/world'
 import { buildApp } from '../app'
-import { systemSettings } from '../db/schema'
+import { customers, loans, posMaterials, products, systemSettings } from '../db/schema'
 
 const TODAY = new Date('2026-11-03T15:00:00Z') // 12h em Brasília, terça 03/11/2026
 let clock = TODAY
@@ -186,5 +188,50 @@ describe('GET /v1/sync/snapshot', () => {
 
   it('carimba o instante em que montou o snapshot', async () => {
     expect((await snapshotOf(world.sellerA1)).generatedAt).toBe(TODAY.toISOString())
+  })
+
+  it('traz os Comodatos ativos dos Clientes das rotas e os Produtos ativos', async () => {
+    const [padaria] = await testDb.db
+      .select()
+      .from(customers)
+      .where(eq(customers.tradeName, 'Padaria Central'))
+    const [bar] = await testDb.db
+      .select()
+      .from(customers)
+      .where(eq(customers.tradeName, 'Bar da Equipe B'))
+    const [material] = await testDb.db
+      .insert(posMaterials)
+      .values({ id: uuidv7(), name: 'Freezer', category: 'Refrigeração' })
+      .returning()
+    const materialId = (material as { id: string }).id
+    const loan = (customerId: string, serialNumber: string, endedAt: string | null = null) => ({
+      id: uuidv7(),
+      materialId,
+      customerId,
+      serialNumber,
+      installedAt: '2026-01-01',
+      endedAt,
+    })
+    await testDb.db
+      .insert(loans)
+      .values([
+        loan((padaria as { id: string }).id, 'ATIVO-1'),
+        loan((padaria as { id: string }).id, 'ENCERRADO-1', '2026-06-01'),
+        loan((bar as { id: string }).id, 'OUTRA-EQUIPE'),
+      ])
+    const product = (sku: string, active: boolean) => ({
+      id: uuidv7(),
+      sku,
+      name: `Produto ${sku}`,
+      category: 'Bebidas',
+      unitPriceCents: 500,
+      active,
+    })
+    await testDb.db.insert(products).values([product('NO-SNAP', true), product('INATIVO', false)])
+
+    const snapshot = await snapshotOf(world.sellerA1)
+    expect(snapshot.loans.map((l) => l.serialNumber)).toEqual(['ATIVO-1'])
+    expect(snapshot.loans[0]?.material.name).toBe('Freezer')
+    expect(snapshot.products.map((p) => p.sku)).toEqual(['NO-SNAP'])
   })
 })

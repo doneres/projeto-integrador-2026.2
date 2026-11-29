@@ -5,7 +5,7 @@ import type { ProspectRepository } from '@/repositories/prospect-repository'
 import type { RouteRepository } from '@/repositories/route-repository'
 import type { ScoreRepository } from '@/repositories/score-repository'
 import type { Connectivity } from '@/services/connectivity'
-import type { SendQueue } from '@/services/send-queue'
+import type { SendQueueControl } from '@/services/send-queue'
 import { createMemoryStore } from './memory-store'
 
 /** Sessão de Vendedor válida para os testes. */
@@ -34,7 +34,7 @@ export type FakeAppData = AppData & {
 export type FakeExtras = {
   prospects?: ProspectRepository
   scores?: ScoreRepository
-  sendQueue?: SendQueue
+  sendQueue?: SendQueueControl
   connectivity?: Connectivity
   now?: () => Date
 }

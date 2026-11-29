@@ -100,6 +100,8 @@ export const checkInBodySchema = z.object({
   latitude: latitudeSchema,
   longitude: longitudeSchema,
   accuracyMeters: z.number().min(0),
+  /** Posição vinda de app de localização falsa (RN01): a API recusa o check-in. */
+  mocked: z.boolean().optional(),
   justification: justificationSchema.optional(),
   /** Relógio do aparelho: o check-in pode ser feito offline. */
   occurredAt: instanteSchema,

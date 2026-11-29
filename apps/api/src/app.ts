@@ -22,12 +22,16 @@ import { productRoutes } from './routes/products'
 import { routeRoutes } from './routes/routes'
 import { syncRoutes } from './routes/sync'
 import { userRoutes } from './routes/users'
+import { visitRoutes } from './routes/visits'
+import { createMemoryStorage, type PhotoStorage } from './storage/photo-storage'
 
 declare module 'fastify' {
   interface FastifyInstance {
     db: Database
     /** O relógio da API: os testes o fixam para provar o corte do dia em America/Sao_Paulo. */
     now: () => Date
+    /** Onde as Fotos das Auditorias são gravadas (disco, Cloudinary ou memória nos testes). */
+    storage: PhotoStorage
   }
 }
 
@@ -39,6 +43,8 @@ export type AppOptions = {
   logger?: FastifyServerOptions['logger']
   /** Relógio injetável (padrão: a hora do servidor). */
   now?: () => Date
+  /** Armazenamento das Fotos (padrão: memória, para os testes). */
+  storage?: PhotoStorage
 }
 
 /** Monta a API sem abrir porta: o servidor (`server.ts`) escuta, os testes usam `app.inject()`. */
@@ -48,6 +54,7 @@ export async function buildApp({
   logger = false,
   trustProxy = 0,
   now = () => new Date(),
+  storage = createMemoryStorage(),
 }: AppOptions) {
   // Confia nos `trustProxy` saltos mais próximos; o cliente é o endereço logo depois deles.
   const app = Fastify({
@@ -60,6 +67,7 @@ export async function buildApp({
   registerErrorHandling(app)
   app.decorate('db', db)
   app.decorate('now', now)
+  app.decorate('storage', storage)
   registerAuthentication(app, auth)
 
   // A documentação sai dos mesmos schemas Zod de @axis/contracts que validam as rotas.
@@ -88,6 +96,7 @@ export async function buildApp({
   await app.register(routeRoutes)
   await app.register(syncRoutes)
   await app.register(userRoutes)
+  await app.register(visitRoutes)
 
   return app
 }

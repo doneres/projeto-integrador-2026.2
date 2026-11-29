@@ -4,6 +4,10 @@ Roteiro para a banca (07–11/12) e para o ensaio de uma semana antes. Liga cada
 
 > Os passos descrevem o comportamento decidido nos specs. Alguns dependem das ondas de Check-in, Offline e Pedido do app, que entram em tickets próprios: no ensaio, marque o que ainda não funciona e não leve esse cenário à banca sem tê-lo visto rodar uma vez em Android real.
 
+> **Ambiente decidido: sem deploy.** O Norteador não exige deploy, então a banca roda no **notebook** (Docker Compose + API + painel) com o **APK** no celular. O "Plano B" da seção 2 é, portanto, o **plano A**; a parte "Em production (Neon)" fica só como referência e não será usada.
+
+> **O que já funciona no app:** login, rota do dia (com cache offline), check-in (No Local e Fora do Raio, `mocked` recusado), auditoria de PDV com Fotos, Pedido, check-out, fila de envio com recusa e descarte, Score relido quando a fila esvazia. **Ainda não existe:** a tela de Metas do app e o painel mostrar as Fotos (a API as guarda em `.storage/`).
+
 ## 1. Contas
 
 Todas as contas de um perfil têm a mesma senha, que vem do gerenciador de senhas do grupo (nunca do repositório). A tabela completa, com o que cada uma tem, está no [README da API](../../apps/api/README.md#seed-e-reset); o [README do app](../../apps/mobile/README.md#contas-do-seed) repete a lista para quem só abre o app. O app só aceita Vendedores; o painel só aceita a gestão.
@@ -43,9 +47,9 @@ Depois de cada rodada de ensaio, volte ao passo 3. Se algum cenário deixou um C
 
 O Render Free dorme em 15 min e o Neon suspende em ~5 min sem uso. Abra `<URL da API>/health` (não toca o banco) e, em seguida, entre com uma conta no painel e outra no app: o login leva até 90 s com a API fria, e o app mostra "Acordando o servidor…". Faça isso **antes** de a banca estar olhando.
 
-### Plano B: Docker Compose no notebook
+### Ambiente da banca: Docker Compose no notebook (plano A)
 
-Entrega a mesma demonstração do `production`, sem mudar o roteiro.
+É o ambiente da apresentação; sem deploy.
 
 1. Notebook com Node 24, pnpm e Docker, na mesma rede do celular (ou o notebook como ponto de acesso do celular).
 2. `pnpm install`, `pnpm db:up`, `cp apps/api/.env.example apps/api/.env` (valores de dev, nada secreto) e `pnpm dev:api` (a API escuta em `0.0.0.0:3000` e aplica as migrations).
