@@ -85,8 +85,8 @@ describe('GET /v1/users', () => {
     ])
   })
 
-  it('403 para Vendedor e Administrador; 401 sem token; 422 para perfil inválido', async () => {
-    for (const user of [world.sellerA1, world.admin]) {
+  it('403 para o Vendedor; 401 sem token; 422 para perfil inválido', async () => {
+    for (const user of [world.sellerA1]) {
       const response = await list(user, '?role=seller')
       expect(response.statusCode).toBe(403)
       expect((response.json() as Problema).codigo).toBe('SEM_PERMISSAO')

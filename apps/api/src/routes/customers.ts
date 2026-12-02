@@ -101,7 +101,7 @@ export async function customerRoutes(app: FastifyInstance) {
         tags: ['customers'],
         summary: 'Lista clientes do escopo do perfil',
         description:
-          'Paginação (`page`, `perPage`), busca (`search`: nome fantasia, razão social ou CPF/CNPJ), filtros (`status`, `origin`, `district`) e ordenação (`sortBy`, `order`).',
+          'Coordenador: os da sua Equipe. Diretor e Administrador (só leitura, para o Comodato): todos. Paginação (`page`, `perPage`), busca (`search`: nome fantasia, razão social ou CPF/CNPJ), filtros (`status`, `origin`, `district`) e ordenação (`sortBy`, `order`).',
         security,
         querystring: customerFiltersSchema,
         response: {
@@ -114,8 +114,11 @@ export async function customerRoutes(app: FastifyInstance) {
     },
     async (request) => {
       const { page, perPage, search, status, origin, district, sortBy, order } = request.query
+      // O Administrador só lê a lista, para escolher o Cliente de um Comodato (RF17).
+      const scope =
+        request.user.role === 'administrator' ? undefined : customerScope(app.db, request.user)
       const where = and(
-        customerScope(app.db, request.user),
+        scope,
         search ? searchCondition(search) : undefined,
         status ? eq(customers.status, status) : undefined,
         origin ? eq(customers.origin, origin) : undefined,

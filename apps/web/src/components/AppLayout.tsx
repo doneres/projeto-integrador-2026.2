@@ -2,18 +2,8 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useMatches } from 'react-router'
 import { encerrarSessao, useSessao } from '../lib/sessao'
+import { secoesDoPerfil } from './secoes'
 import { Botao } from './ui/Botao'
-
-const SECOES = [
-  { caminho: '/', rotulo: 'Painel' },
-  { caminho: '/clientes', rotulo: 'Clientes' },
-  { caminho: '/rotas', rotulo: 'Rotas' },
-  { caminho: '/prospeccoes', rotulo: 'Prospecções' },
-  { caminho: '/produtos', rotulo: 'Produtos' },
-  { caminho: '/metas', rotulo: 'Metas' },
-  { caminho: '/materiais', rotulo: 'Materiais de PDV' },
-  { caminho: '/usuarios', rotulo: 'Usuários' },
-]
 
 // A API devolve o perfil em inglês (ADR 0001); o rótulo em português é da interface.
 const ROTULO_PERFIL = {
@@ -70,7 +60,7 @@ export function AppLayout() {
         className={`${menuAberto ? 'flex' : 'hidden'} fixed inset-y-0 left-0 z-20 w-60 flex-col gap-1 bg-muted p-5 md:static md:flex md:min-h-dvh`}
       >
         <span className="mb-4 text-xl font-bold">AXIS</span>
-        {SECOES.map((secao) => (
+        {secoesDoPerfil(sessao?.user.role).map((secao) => (
           <NavLink
             key={secao.caminho}
             to={secao.caminho}

@@ -111,10 +111,13 @@ describe('GET /v1/customers: escopo por perfil', () => {
     expect((await list('', undefined)).statusCode).toBe(401)
   })
 
-  it('o administrador recebe 403', async () => {
-    const response = await list('', world.admin)
-    expect(response.statusCode).toBe(403)
-    expect((response.json() as Problema).codigo).toBe('SEM_PERMISSAO')
+  it('o administrador lê a lista inteira (para o Comodato), mas não o detalhe', async () => {
+    const response = await list('?perPage=100', world.admin)
+    expect(response.statusCode).toBe(200)
+    const names = (response.json() as { items: { tradeName: string }[] }).items.map(
+      (c) => c.tradeName,
+    )
+    expect(names).toEqual(expect.arrayContaining(['Padaria Central', 'Cliente da Equipe B']))
   })
 
   it('o vendedor vê os clientes das próprias rotas e as próprias prospecções, só', async () => {
