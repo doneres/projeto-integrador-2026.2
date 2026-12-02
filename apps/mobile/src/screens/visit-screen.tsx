@@ -30,6 +30,12 @@ function VisitBody({ context }: { context: VisitContext }) {
   const outOfRadius = checkInData
     ? Boolean(checkInData.justification)
     : display.checkInStatus === 'out_of_radius'
+  // O que foi feito no aparelho vale mais que o snapshot (que só traz o check-in depois da releitura).
+  const checkInPoint = checkInData
+    ? { latitude: checkInData.latitude, longitude: checkInData.longitude }
+    : display.checkInLatitude !== null && display.checkInLongitude !== null
+      ? { latitude: display.checkInLatitude, longitude: display.checkInLongitude }
+      : null
 
   return (
     <ScrollView className="flex-1 bg-background" contentContainerClassName="gap-4 px-6 py-8">
@@ -57,11 +63,7 @@ function VisitBody({ context }: { context: VisitContext }) {
         customerName={customer.tradeName}
         customer={{ latitude: customer.latitude, longitude: customer.longitude }}
         radiusMeters={context.radiusMeters}
-        checkIn={
-          display.checkInLatitude !== null && display.checkInLongitude !== null
-            ? { latitude: display.checkInLatitude, longitude: display.checkInLongitude }
-            : null
-        }
+        checkIn={checkInPoint}
       />
 
       <CheckInSection
