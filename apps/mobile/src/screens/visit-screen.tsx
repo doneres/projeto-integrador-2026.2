@@ -3,6 +3,7 @@ import { ActivityIndicator, ScrollView, Text, View } from 'react-native'
 import { Button } from '@/components/button'
 import { Notice } from '@/components/notice'
 import { SyncChip } from '@/components/sync-chip'
+import { VisitMap } from '@/components/visit-map'
 import { VISIT_STATUS_LABEL } from '@/components/visit-row'
 import { useSession } from '@/hooks/session'
 import { useVisitActions } from '@/hooks/use-visit-actions'
@@ -51,6 +52,17 @@ function VisitBody({ context }: { context: VisitContext }) {
         </Text>
         <SyncChip state={sync} />
       </View>
+
+      <VisitMap
+        customerName={customer.tradeName}
+        customer={{ latitude: customer.latitude, longitude: customer.longitude }}
+        radiusMeters={context.radiusMeters}
+        checkIn={
+          display.checkInLatitude !== null && display.checkInLongitude !== null
+            ? { latitude: display.checkInLatitude, longitude: display.checkInLongitude }
+            : null
+        }
+      />
 
       <CheckInSection
         actions={actions}

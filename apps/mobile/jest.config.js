@@ -6,6 +6,7 @@ module.exports = {
   moduleNameMapper: {
     // O CSS do NativeWind só importa para o Metro; no Jest vira um módulo vazio.
     '\\.css$': '<rootDir>/test/empty-module.js',
+    '^react-native-maps$': '<rootDir>/test/react-native-maps.js',
     '^@test/(.*)$': '<rootDir>/test/$1',
     '^@/(.*)$': '<rootDir>/src/$1',
     // O Jest escolheria a build ESM (.mjs) do lucide pela condição "react-native", e o

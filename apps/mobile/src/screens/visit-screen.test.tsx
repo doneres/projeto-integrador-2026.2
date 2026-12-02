@@ -63,6 +63,12 @@ async function renderVisit(position: Position = atCustomer) {
 }
 
 describe('VisitScreen', () => {
+  it('mostra o mapa com o raio do check-in do snapshot', async () => {
+    await renderVisit()
+    expect(screen.getByRole('header', { name: 'Localização' })).toBeOnTheScreen()
+    expect(screen.getByText(/Raio do check-in: 100 m/)).toBeOnTheScreen()
+  })
+
   it('Visita pendente mostra só o check-in', async () => {
     await renderVisit()
     expect(screen.getByRole('button', { name: 'Fazer check-in na Visita' })).toBeOnTheScreen()
