@@ -7,7 +7,7 @@ import { ApiError } from '../errors'
 // Escopo por perfil (docs/05-modelo-dados): o Vendedor vê só as próprias rotas e os clientes
 // delas, o Coordenador só a sua Equipe e o Diretor tudo. Cada função devolve a condição SQL que
 // restringe a consulta, ou `undefined` quando o perfil enxerga tudo. O Administrador cuida de
-// contas e parâmetros: não lê clientes nem rotas.
+// contas, catálogos e Comodatos: não lê rotas; dos clientes, só a lista (para o Comodato).
 
 const noPermission = () =>
   new ApiError(403, 'SEM_PERMISSAO', 'Seu perfil não tem acesso a este recurso')
@@ -61,7 +61,8 @@ export function customerScope(db: Database, user: User): SQL | undefined {
 
 /**
  * Condição que limita uma consulta de `user` ao que o perfil pode listar: o Coordenador vê a sua
- * Equipe (ele e os Vendedores dele) e o Diretor todos. Vendedor e Administrador não listam.
+ * Equipe (ele e os Vendedores dele) e o Diretor todos. O Vendedor não lista; o Administrador
+ * lista todas as contas pela rota de usuários, que não passa por aqui.
  */
 export function userScope(user: User): SQL | undefined {
   switch (user.role) {
