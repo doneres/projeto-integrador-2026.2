@@ -132,7 +132,7 @@ A linha nasce com a rota, em estado Pendente. Check-in e check-out só preenchem
 
 ### `pos_material` (catálogo, Administrador)
 
-`name`, `category` (texto: geladeira, freezer, banner, display, totem...), `active`. Exclusão real só sem nenhum `loan` ativo.
+`name`, `category` (texto: geladeira, freezer, banner, display, totem...), `active`. Exclusão real só de material que nunca teve `loan`: o encerrado continua referenciado pelas Auditorias, então o material com histórico é inativado.
 
 ### `loan` (Comodato)
 
@@ -217,7 +217,7 @@ Linha única: `checkinRadiusMeters` (padrão 100), `scoreWeightRevenue` (50), `s
 |---|---|
 | `user`, `customer` | só inativa |
 | `route` | exclusão real se nenhuma visita tem check-in |
-| `pos_material` | exclusão real sem `loan` ativo |
+| `pos_material` | exclusão real só sem nenhum `loan`; com histórico, inativa |
 | `loan` | encerra (`endedAt`) |
 | demais | não se excluem |
 
