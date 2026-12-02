@@ -423,7 +423,9 @@ export const handlers = [
       return validacao(errosDeValidacao(consulta.error))
     }
     const { page, perPage } = consulta.data
-    return HttpResponse.json(pagina(filtrar(daEquipe(usuario), consulta.data), page, perPage))
+    // Como na API: o Administrador só lê a lista inteira, para escolher o Cliente do Comodato.
+    const base = usuario.role === 'administrator' ? clientes : daEquipe(usuario)
+    return HttpResponse.json(pagina(filtrar(base, consulta.data), page, perPage))
   }),
 
   http.get('/v1/customers/:id', async ({ request, params }) => {

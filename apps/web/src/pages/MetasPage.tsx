@@ -56,7 +56,7 @@ export function MetasPage() {
   const sessao = useSessao()
   const papel = sessao?.user.role
   const eDiretor = papel === 'director'
-  const temAcesso = papel === 'director' || papel === 'coordinator' || papel === 'administrator'
+  const temAcesso = papel === 'director' || papel === 'coordinator'
 
   const [parametros, setParametros] = useSearchParams()
   const mesAtual = lerMes(parametros)
