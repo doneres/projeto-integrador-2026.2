@@ -1,59 +1,32 @@
-# 3. Sessões de usabilidade (09 a 13/11)
+# 3. Sessões de usabilidade e garantias de acessibilidade
 
-## O que o repositório registra
+## Situação na N2
 
-**Nada sobre o resultado das sessões.** Procurei em `docs/`, nas issues e nos PRs do GitHub e não há relato, roteiro de tarefas, lista de participantes nem achados. A #18 declara "roteiro de testes funcionais, sessões de usabilidade e relatório técnico" como **entregáveis posteriores à implementação**, e o `docs/09-roteiro-demonstracao/README.md` apenas prevê um *reset + seed* "antes de cada rodada de testes com usuários, a de 09–13/11".
+**Não houve sessões de usabilidade com participantes externos à equipe.** O Documento Norteador previa no mínimo 5 participantes do perfil do aplicativo (seção 6.3), com janela planejada no cronograma entre 09 e 13/11 (o seed `demo` chegou a reservar as contas de Vendedor `2002` a `2006` com rotas 100 % Pendentes para essa finalidade), mas as sessões não foram realizadas. Por esse motivo, o requisito **R11** consta como **parcial** no relatório técnico final.
 
-Por isso este arquivo é um **modelo para o grupo preencher** com o que de fato aconteceu. Se as sessões não foram feitas ou foram parciais, escreva isso com clareza e registre só o que ocorreu de fato.
+## Garantias de usabilidade e acessibilidade implementadas (RNF03)
 
-## Contas de teste que o seed oferece (pista, não prova)
+No lugar de achados empíricos com usuários externos, o projeto assegura usabilidade e acessibilidade por construção e por testes automatizados:
 
-O seed `demo` cria os Vendedores `2002` a `2006` com a rota 100 % Pendente justamente para testadores; Lia, Davi e Rita (`2004` a `2006`) são descritas como "reservas (e testadores)". Isso indica a intenção, não que as sessões ocorreram.
-
-## Commits do período, para conferir se algum virou mudança por causa das sessões
-
-Entre 09 e 13/11 entraram, entre outros: seed demo com equipes, clientes e rotas (#65) e histórico (#66); no mobile, "rota atualizada às HH:mm" com atualização ao abrir ou voltar ao app e lista de Prospecções no app (12/11); no web, dashboard, aprovação de Prospecções, catálogos, usuários e metas (11/11). **Não sei se alguma delas veio de um achado de usabilidade**: só quem estava nas sessões pode ligar o achado ao commit.
-
-## Modelo para preencher
-
-### Visão geral
-
-| Campo | Valor |
+| Garantia | Onde / como é verificada |
 |---|---|
-| Datas das sessões | `PREENCHER` (09 a 13/11) |
-| Método | `PREENCHER` (presencial / remoto; pensar em voz alta; tarefas guiadas) |
-| Versão testada | `PREENCHER` (APK/Expo Go, commit ou data) |
-| Ambiente | `PREENCHER` (aparelho, API local ou Render) |
-| Nº de participantes | `PREENCHER` |
+| Rótulo e papel de acessibilidade obrigatórios em todo componente interativo do app | Tipagem estrita em `apps/mobile/src/components/` (`accessibility.ts`): esquecer `accessibilityLabel` ou `accessibilityRole` quebra a compilação |
+| Contraste mínimo WCAG AA de **4,5:1** em todos os pares de texto e fundo do app | Suíte automatizada `apps/mobile/src/theme/contrast.test.ts` (13 pares verificados) |
+| Alvo de toque mínimo de **48 dp** e botão desabilitado sem perda de contraste | `MIN_TOUCH_TARGET` nos componentes base e troca explícita de token em vez de opacidade reduzida (PR #59) |
+| Estados nunca comunicados apenas por cor | Componentes de estado da Rota, da Visita, das Prospecções e do chip de sincronização exibem **texto e ícone** |
+| Anúncio explícito para leitores de tela (TalkBack / VoiceOver) | `AccessibilityInfo.announceForAccessibility` nos estados de carregamento, vazio e erro (`prospects-screen.tsx`, `login-screen.tsx`, PR #59) |
+| Responsividade e ausência de estouro visual no painel web | Conferido em navegador contra a API real em `957×903` e `1440×900` (03/12); o estouro da barra de filtros em `/usuarios` foi corrigido no PR #104 |
 
-### Participantes
+O **passe manual com o TalkBack** no Android físico integra o checklist de verificação do APK em [02-apk-e-dispositivo-fisico.md](02-apk-e-dispositivo-fisico.md).
 
-| ID | Perfil (Vendedor / Coordenador / outro) | Experiência com apps de campo | Frente testada (app / web) | Data |
-|---|---|---|---|---|
-| P1 | `PREENCHER` | | | |
+## Roteiro de tarefas proposto para rodada futura com usuários externos
 
-> Use o ID (P1, P2…) no relatório; só ponha o nome se a pessoa autorizou.
+Como proposição de evolução para a primeira rodada externa com **5 vendedores de campo** usando o APK e as contas `2002` a `2006` do seed `demo`:
 
-### Tarefas aplicadas
-
-| # | Tarefa dada ao participante | Sucesso? | Tempo | Onde travou |
-|---|---|---|---|---|
-| T1 | Entrar no app e achar a rota do dia | `PREENCHER` | | |
-| T2 | Fazer o check-in numa Visita | | | |
-| T3 | Auditar o PDV e registrar um item avariado com foto | | | |
-| T4 | Emitir um Pedido e finalizar a Visita | | | |
-| T5 | (Coordenador) aprovar uma Prospecção / ver o dashboard | | | |
-
-### Achados e o que mudou depois
-
-| # | Achado (o que o participante fez ou disse) | Gravidade | Mudança feita | Commit/PR | Ainda aberto? |
-|---|---|---|---|---|---|
-| 1 | `PREENCHER` | | | | |
-
-### Resumo para a documentação (3 a 5 linhas)
-
-`PREENCHER`: quantas pessoas, o que funcionou bem, as 2 ou 3 mudanças mais importantes e o que ficou para depois.
-
-## Pontos de acessibilidade já cobertos no código (para citar junto)
-
-Independentemente das sessões, o app já foi construído com: rótulo e papel de acessibilidade obrigatórios nos componentes base (RNF03), estados **em texto e ícone** (não só cor), alvo de toque mínimo, contraste de 4,5:1 verificado por teste (`src/theme/contrast.test.ts`, 13 casos), erros anunciados para leitor de tela e botão desabilitado sem esmaecer. O **passe manual com TalkBack** no aparelho continua pendente (ver [02](02-apk-e-dispositivo-fisico.md)).
+| # | Tarefa dada ao participante | Critério de observação |
+|---|---|---|
+| T1 | Entrar no app com matrícula e localizar a rota do dia | Clareza do feedback de login ("Acordando o servidor…") e leitura dos estados das Visitas |
+| T2 | Abrir uma Visita, conferir o mapa/raio e realizar o check-in (No Local e Fora do Raio) | Compreensão do círculo de 100 m e do fluxo obrigatório de justificativa fora do raio (RN01) |
+| T3 | Auditar os Comodatos do PDV registrando foto de item Avariado | Descoberta da exigência de foto por item e da trava de check-out sem auditoria completa (RN03) |
+| T4 | Emitir um Pedido de reposição e concluir o check-out em modo avião, reconectando em seguida | Percepção dos chips *Aguardando envio* → *Sincronizada* sem perda de dados (RN05) |
+| T5 | *(Coordenador no painel)* Aprovar/rejeitar uma Prospecção e localizar uma Flag de auditoria na rota | Tempo para identificar o check-in fora do raio e validar a exigência de motivo na recusa (RN04) |

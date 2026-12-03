@@ -43,7 +43,7 @@ export function DashboardPage() {
         <h2 className="font-medium">Painel comercial</h2>
         <p className="mt-1 text-text-muted">
           Os indicadores de visitas e faturamento são voltados ao Coordenador e ao Diretor. Use o
-          menu lateral para gerenciar os cadastros e parâmetros do sistema.
+          menu lateral para gerenciar os usuários, catálogos e comodatos do sistema.
         </p>
       </section>
     )

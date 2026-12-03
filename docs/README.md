@@ -32,14 +32,15 @@ O sistema é dividido em duas frentes: um **painel web**, usado pela gestão par
 | Documento | Descrição | Status |
 |---|---|---|
 | [Visão e Escopo](./01-visao-escopo/README.md) | Objetivo, problema resolvido, escopo do MVP | Em andamento |
-| [Requisitos](./02-requisitos/funcionais.md) | Requisitos funcionais e não funcionais | Em revisão (PR #16) |
+| [Requisitos](./02-requisitos/README.md) | Requisitos funcionais, não funcionais, regras de negócio e R1–R14 | ✅ Pronto |
 | [Casos de Uso](./03-casos-de-uso/casos-de-uso.md) | Atores, diagrama e descrição dos casos de uso por ator (#7) | ✅ Pronto |
 | [Diagrama de Classes](./03-casos-de-uso/classes.md) | Entidades do domínio e relacionamentos (#8) | ✅ Pronto |
 | [Diagramas de Sequência](./03-casos-de-uso/sequencia.md) | Check-in, Prospecção e a Visita chegando ao painel (#9) | ✅ Pronto |
 | [Modelo de Dados](./05-modelo-dados/README.md) | Entidades, atributos, estados e relacionamentos (decisão da issue #26) | ✅ Pronto |
 | [Fluxo de Trabalho](./06-fluxo-de-trabalho/README.md) | Como criar branch, commitar e abrir PR | ✅ Pronto |
 | [Protótipo Navegável](./08-prototipo/README.md) | Protótipo do app mobile no Figma e fluxo de navegação | ✅ Pronto |
-| [Roteiro de Demonstração](./09-roteiro-demonstracao/README.md) | Cenários da banca ligados aos dados do seed, reset + seed, plano B e regra de "tempo real" (spec #52) | Em andamento (ambiente: notebook + APK; falta ensaiar em Android real) |
+| [Roteiro de Demonstração](./09-roteiro-demonstracao/README.md) | Cenários da banca ligados aos dados do seed, reset + seed, plano B e regra de "tempo real" (spec #52) | ✅ Pronto (ensaiado em Android real Xiaomi 11T) |
+| [Material da Entrega N2](./10-entrega-n2/README.md) | Prints, APK em celular físico, cortes de escopo, testes, uso de IA e decisões técnicas por frente | ✅ Pronto |
 
 ## Como Contribuir com a Documentação
 

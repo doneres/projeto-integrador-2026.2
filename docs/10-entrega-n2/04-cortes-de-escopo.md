@@ -59,7 +59,10 @@ Comparando a #18 com o código em 02/12:
 | Fotos no **Cloudinary** (#28) | A API guarda as Fotos em `.storage/` | `docs/09`: o painel **ainda não mostra as Fotos** |
 | Deploy **Render + Neon** (#28) | **Sem deploy**: banca no notebook + APK | O Norteador não exige deploy (`docs/09`) |
 | **Tela de Metas** no app (RF25) | **Não existe**; existe o hook `useSellerScore` | Declarado no README do app |
+| **Formulário de cadastro de Prospecção** no app (RF08) | O app tem a tela **Minhas prospecções** (leitura de status/motivo via snapshot) e a API aceita `POST /v1/customers`, mas **não há formulário de criação no app** | No roteiro da banca (#99), as Prospecções Pendentes já vêm semeadas no `demo` para aprovação ao vivo no painel |
+| **Tela de Parâmetros do sistema** no painel (`UC19`) | Os parâmetros (raio de 100 m e pesos 50/30/20) existem em `system_settings` com `CHECK` no Postgres e seed, **sem tela de edição** | O Administrador gerencia Usuários, Produtos e Materiais/Comodatos no painel |
 | TanStack Query e react-hook-form no mobile (#29) | **Não adotados** | Ver [07](07-decisoes-tecnicas.md#decidido-versus-implementado-no-mobile) |
+| Testing Library em todo o web (#30) e `react-hook-form` em todas as telas (#18) | Testes em Node (`Vitest + MSW + Zod`) e formulários pós-beta com `useState` + validadores puros | Ver [07](07-decisoes-tecnicas.md#decidido-versus-implementado-no-web) |
 | `eas.json` só com `production` (#29) | Perfil `preview` (APK) | Mudou para gerar APK para a banca |
 
 > Se o grupo preferir apresentar isso como "decisão registrada", crie um ADR curto (por exemplo, `0003`) para cada item da tabela acima que o grupo quiser defender.

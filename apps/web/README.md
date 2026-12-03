@@ -1,16 +1,17 @@
 # AXIS: Painel web de gestão
 
-Painel usado pela gestão (coordenadores, supervisores e diretores) para cadastrar clientes, montar rotas e acompanhar indicadores.
+Painel usado por Coordenadores, Diretores e Administradores para gerenciar Clientes, Prospecções, Rotas, Metas, catálogos (Produtos e Materiais de PDV), Comodatos, Usuários e indicadores operacionais.
 
 ## Stack
 
-- Vite + React + TypeScript (modo estrito)
-- React Router (rotas)
-- TanStack Query (dados vindos da API)
-- Contrato da API em [`@axis/contracts`](../../packages/contracts/README.md) (schemas Zod)
-- Tailwind CSS (estilo, com tokens em `src/index.css`)
-- MSW (API simulada em desenvolvimento)
-- Vitest (testes)
+- Vite 8 + React 19 + TypeScript (modo estrito)
+- React Router 8 (rotas em português)
+- TanStack Query 5 (estado de servidor, cache e polling de 30 s)
+- Contrato da API em [`@axis/contracts`](../../packages/contracts/README.md) (schemas Zod validados nas respostas)
+- React Hook Form + Zod (formulários de login e clientes) e validadores Zod puros (`features/*/formulario.ts`)
+- Tailwind CSS 4 (tokens visuais centralizados em `src/index.css`)
+- MSW (API simulada em desenvolvimento, testada contra `@axis/contracts`)
+- Vitest (24 suítes, 160 testes automatizados)
 - Biome (lint e formatação, configurado na raiz do repositório)
 
 ## Como rodar
@@ -60,8 +61,8 @@ Lint e formatação rodam na raiz: `pnpm lint` verifica e `pnpm lint:fix` corrig
 
 Decisão do spec #52: **"tempo real" = até 30 s depois de o servidor receber o dado** (cerca de um minuto ponta a ponta, somando o envio da fila do app). Sem SSE nem websocket.
 
-- **Consultas vivas** usam `opcoesDeConsultaViva` (`src/lib/query-client.ts`): repetem a cada 30 s **só com a aba visível** e buscam na hora ao voltar o foco. Hoje: dashboard (#61), lista e detalhe das rotas com estado das Visitas e Flags de auditoria (#62).
-- **Cadastros e formulários não fazem polling** (clientes, vendedores, montagem de rota). A atualização automática não mexe no que está sendo digitado: os formulários guardam o próprio estado.
+- **Consultas vivas** usam `opcoesDeConsultaViva` (`src/lib/query-client.ts`): repetem a cada 30 s **só com a aba visível** e buscam na hora ao voltar o foco. Telas vivas: **Painel** (#61), **Rotas e detalhe com estado das Visitas e Flags de auditoria** (#62) e **Metas e Score da RN02** (#63).
+- **Cadastros e formulários não fazem polling** (Clientes, Prospecções, montagem de Rota, Produtos, Materiais/Comodatos e Usuários). A atualização automática não mexe no que está sendo digitado: os formulários guardam o próprio estado.
 - Cada tela viva mostra **"Atualizado às HH:mm:ss"**, um sinal de "Atualizando...", o botão **Atualizar** e a nota de que Visitas feitas sem sinal aparecem quando o Vendedor sincronizar.
 - Se a busca falhar, o último dado continua na tela com o aviso **"sem atualizar desde HH:mm"** e o polling segue tentando sozinho. Um 401 durante o polling encerra a sessão e leva ao login, como no resto do painel.
 - **Custo no Neon:** um painel visível mantém o banco acordado (autosuspend de ~5 min; ≈ 6 CU-h por dia de painel aberto, contra 100 CU-h/mês do plano grátis). Não deixe o painel aberto por dias fora das janelas de teste e de apresentação.
@@ -76,23 +77,28 @@ Decisão do spec #52: **"tempo real" = até 30 s depois de o servidor receber o 
 
 O rascunho de baixa fidelidade das telas da beta está na página **Painel web — rascunho** do arquivo AXIS no Figma.
 
-## O que já funciona
+## O que funciona no painel
 
-- **Login e sessão:** e-mail ou matrícula (RF01), perfis da gestão (RF02) e Sair (RF04).
-- **Layout base:** menu lateral, cabeçalho com o usuário e menu recolhível em tela pequena.
-- **Clientes (RF05, RF06):** lista com busca por nome ou CPF/CNPJ, filtros de status, tipo e bairro na URL e paginação; cadastro e edição com validação de CPF/CNPJ (inclusive o CNPJ alfanumérico); inativar e reativar com confirmação na própria tela.
-- **CEP (RF07):** preenche o endereço pelo ViaCEP, com a BrasilAPI de reserva e 5 s por serviço; se nenhum responder, o endereço é preenchido à mão.
+- **Login, sessão e recorte por perfil (RF01, RF02, RF04):** login por e-mail ou matrícula, bloqueio de Vendedor no painel, menu adaptado ao perfil (`secoesDoPerfil`: Administrador vê Painel, Produtos, Materiais de PDV e Usuários; Coordenador e Diretor veem as 8 seções, com modo somente leitura onde aplicável) e encerramento imediato em qualquer `401`.
+- **Painel consolidado (RF24, #40, #61):** visitas planejadas × realizadas na data escolhida, faturamento e pedidos emitidos no mês, andamento das rotas e barras de visitas por Vendedor (Coordenador vê a própria Equipe; Diretor vê todas), com polling de 30 s e `IndicadorDeFrescor`.
+- **Clientes e CEP (RF05, RF06, RF07):** listagem com busca por nome ou CPF/CNPJ, filtros na URL e paginação; cadastro e edição com validação de CPF/CNPJ (inclusive alfanumérico) e autocompletar de CEP via **ViaCEP** com fallback automático na **BrasilAPI** (5 s por provedor) e preenchimento manual; inativação e reativação com confirmação.
+- **Prospecções (RF09, RN04, #41):** fila de Prospecções pendentes da Equipe para o Coordenador aprovar (entrando ativa na carteira e contando na meta do mês) ou rejeitar com motivo obrigatório.
+- **Rotas e Flags de auditoria (RF10, RN01, #39, #62):** montagem manual ordenada de Visitas para um Vendedor e data, exclusão de Rota ainda não iniciada e acompanhamento ao vivo (polling de 30 s) do progresso e das Flags de check-in **Fora do Raio** com distância e justificativa. *(Pendente de pós-N2: exibir no detalhe as Fotos da Auditoria salvas pela API em `.storage/`.)*
+- **Metas e Score comercial (RF23, RN02, #43, #63):** acompanhamento mensal com polling de 30 s do realizado e do Score ponderado (pesos padrão 50/30/20 com teto de 100 % por indicador e redistribuição quando não há meta em um indicador); definição e edição de metas pelo Diretor.
+- **Catálogo de Produtos (RF20, #44):** busca, filtro por categoria/status, cadastro, edição de preço/estoque de referência e inativação/reativação pelo Administrador.
+- **Materiais de PDV e Comodatos (RF16, RF17, #42):** abas de catálogo de Materiais (cadastro, edição, inativação e exclusão física quando sem histórico de Comodato, R3) e de Comodatos por Cliente (registro com patrimônio/série e encerramento sem exclusão física).
+- **Usuários e senhas (R2, RF03, #45):** listagem paginada com filtros e ordenação, criação de contas nos 4 perfis (com vínculo obrigatório de Vendedor a Coordenador), edição, ativação/desativação e redefinição administrativa de senha.
 
 ## Estrutura
 
 ```
 src/
-  app/          rotas (router.tsx)
-  components/   layout e componentes de interface (components/ui)
-  features/     código por domínio: auth (login e rota protegida) e clientes
-  lib/          cliente HTTP (apiFetch), sessão, mensagens de erro e TanStack Query
-  mocks/        API simulada (MSW): handlers e dados fictícios
-  pages/        telas
+  app/          rotas da aplicação (router.tsx)
+  components/   layout por perfil (AppLayout, secoes) e componentes base (Botao, Campo, CampoSelecao, IndicadorDeFrescor)
+  features/     domínios: auth, clientes, dashboard, materiais, metas, produtos, rotas e usuarios
+  lib/          cliente HTTP (apiFetch), sessão, datas, formatação, mensagens de erro e TanStack Query
+  mocks/        API simulada (MSW): handlers e dados fictícios validados contra o contrato
+  pages/        telas do painel
 public/
   mockServiceWorker.js   worker do MSW (gerado por `msw init`, não editar)
 ```

@@ -2,7 +2,7 @@
 
 Cada decisão segue o mesmo formato, para ensaiar a defesa: **o que decidimos**, **por quê**, **o que descartamos** e **onde está a evidência**. As decisões vêm das issues #18 a #30, dos ADRs e do código em 02/12/2026.
 
-> **Status por frente:** o **mobile** foi conferido no código e no emulador. **Backend** e **web** vêm dos tickets e do que se vê no repositório; **Douglas e Guilherme precisam confirmar** cada ponto e acrescentar o que sabem de dentro (marcado `A CONFIRMAR`).
+> **Status por frente:** o **mobile** foi conferido no código e no emulador; o **web** foi conferido no código e validado no navegador contra a API real em 03/12. O **backend** vem dos tickets e do que se vê no repositório (**Douglas precisa confirmar**, marcado `A CONFIRMAR`).
 
 ## Transversal (as três frentes)
 
@@ -36,7 +36,7 @@ Cada decisão segue o mesmo formato, para ensaiar a defesa: **o que decidimos**,
 
 | Decidido (#27, #29) | Implementado | Motivo |
 |---|---|---|
-| `expo-sqlite` + Drizzle | Arquivos JSON (`expo-file-system`) | README do app: "mais simples"; o ADR 0002 ainda diz SQLite, **atualizar o ADR** |
+| `expo-sqlite` + Drizzle | Arquivos JSON (`expo-file-system`) | README do app: "mais simples"; registrado na nota de implementação do ADR 0002 |
 | TanStack Query como cache de leitura | **Não usado**; o snapshot em arquivo e os repositórios cumprem o papel | `PREENCHER` (João) |
 | `react-hook-form` + Zod | **Zod sim; react-hook-form não** (formulários simples, estado local) | `PREENCHER` (João) |
 | Passe manual com TalkBack | **Pendente** | Precisa do celular |
@@ -66,18 +66,37 @@ Cada decisão segue o mesmo formato, para ensaiar a defesa: **o que decidimos**,
 
 Perguntas prováveis: por que Fastify e não Express; por que `PUT` idempotente com UUID do cliente; como a API impede que o Vendedor mande um check-in com hora falsa; por que o Score é calculado na leitura. `A CONFIRMAR`: respostas do Douglas com o que ele implementou.
 
-## Web (Guilherme), `A CONFIRMAR`
+## Web (Guilherme)
 
 | # | Decisão | Por quê | Descartado / custo | Evidência |
 |---|---|---|---|---|
-| W1 | **React + TypeScript + Tailwind**, **Zod** (contrato), **TanStack Query** | Estado de servidor com cache e revalidação; tipos do contrato | Redux; fetch manual | #18 |
-| W2 | **API simulada (MSW)** até a real ficar pronta, **validada contra o contrato** | Permitiu desenvolver em paralelo com o backend | Esperar a API | #19, #30 |
-| W3 | **Painel por perfil**: Coordenador, Diretor e Administrador; **menu no mesmo recorte de acesso da API** | O que a tela mostra não pode divergir do que a API autoriza | Esconder só no cliente | #20, commit `cb8b30f` |
-| W4 | **"Tempo quase real" por polling de 30 s** com **indicador de frescor** no dashboard e nas rotas | Simples e suficiente para o dado do painel | SSE/websocket | #61, #62 (commits de 11/11) |
-| W5 | **Fatia do painel**: beta = login, clientes, CEP, rotas, dashboard simples; pós-beta = aprovação de Prospecções, materiais de PDV, metas/Score, catálogo e usuários | Cabia até o congelamento | Tudo no beta | #19 |
-| W6 | **Testes**: Vitest + Testing Library + MSW, sem e2e | Custo/benefício para o prazo | Playwright/Cypress | #30 |
+| W1 | **Vite 8 + React 19 + TypeScript estrito**, **React Router 8** e **Tailwind CSS 4** com tokens em `src/index.css` (`@theme`) | SPA autenticada sem necessidade de SEO; caminhos de página em português (`/clientes`, `/rotas`, `/metas`) e tipos da API em inglês (ADR 0001) | Next.js / SSR (complexidade sem ganho para painel interno) | `apps/web/package.json`, `src/app/router.tsx` |
+| W2 | **Validação de contrato na fronteira HTTP (`apiFetch`)** e erros em **Problem Details (RFC 9457)** | `apiFetch` passa toda resposta por `schema.safeParse` de `@axis/contracts` e converte erro de rede, HTTP ou quebra de contrato em `ApiError` traduzido por `mensagemDeErro` | `fetch`/Axios com cast `as T` (esconde divergência entre front e API) | `src/lib/api.ts`, `src/lib/erros.ts` |
+| W3 | **TanStack Query** com política seletiva de retentativa (`deveTentarDeNovo`) e `keepPreviousData` | Cache compartilhado e invalidação por domínio (`features/*/queries.ts`); **não repete 4xx** e tenta de novo até 2 vezes em falha de conexão ou 5xx | Redux; `useEffect + fetch` manual em cada tela | `src/lib/query-client.ts`, `query-client.test.ts` |
+| W4 | **API simulada (MSW) validada contra `@axis/contracts`** + **proxy `/v1` do Vite** para a API real | Permitiu construir todo o painel em paralelo com o backend; desligando `VITE_USE_MOCKS`, o proxy do Vite fala com `localhost:3000` na mesma origem (sem CORS) sem mudar código de tela | Esperar os endpoints da API ficarem prontos; mocks ad-hoc sem validar contrato | `src/mocks/handlers.test.ts` (15 fluxos), `vite.config.ts`, #19, #57 |
+| W5 | **Sessão no `localStorage`** com `RotaProtegida`, bloqueio de Vendedor no login e logout global em `401` | Guarda token JWT de 8 h + expiração; qualquer `401` no `QueryCache`/`MutationCache` encerra a sessão, limpa o cache e devolve ao login preservando a rota de retorno | Cookie `httpOnly` (exigiria sessão stateful/CORS na API; risco de XSS mitigado pelo escape do React e zero HTML bruto) | `src/lib/sessao.ts`, `RotaProtegida.tsx`, #20 |
+| W6 | **Menu por perfil (`secoesDoPerfil`)** alinhado à API + **modo somente leitura** explícito | Administrador vê só `Painel`, `Produtos`, `Materiais de PDV` e `Usuários`; Coordenador e Diretor veem as 8 seções, com aviso de somente leitura onde apenas consulta é permitida (a API continua sendo a autoridade real de escopo) | Esconder ação só no front sem validação no servidor; duplicar telas por perfil | `src/components/secoes.ts` (`cb8b30f`), `MetasPage.tsx`, `UsuariosPage.tsx` |
+| W7 | **"Tempo quase real" por polling de 30 s** (`opcoesDeConsultaViva`) + **`IndicadorDeFrescor`** em Painel, Rotas e Metas | Consulta só com a aba visível (`refetchIntervalInBackground: false`), busca ao focar a aba, preserva o último dado se a API falhar ("sem atualizar desde HH:mm") e poupa os 100 CU-h/mês do Neon; cadastros não fazem polling para não perder digitação | WebSocket / SSE (custo operacional desnecessário para janela de até ~1 min ponta a ponta) | `src/lib/query-client.ts`, `IndicadorDeFrescor.tsx`, #52, #61, #62, #63 |
+| W8 | **Busca de CEP em cascata** (`ViaCEP` → fallback `BrasilAPI` → preenchimento manual) | Timeout de 5 s por provedor (`AbortSignal.timeout`) e validação Zod da resposta externa (RF07, R7); queda de serviço externo nunca bloqueia o cadastro do Cliente | Depender só do ViaCEP sem timeout nem fallback | `src/features/clientes/cep.ts`, `cep.test.ts` (6 testes) |
+| W9 | **Formulários híbridos** (`react-hook-form` na Beta; `useState` + validadores Zod puros `formulario.ts` no Pós-Beta) e **filtros na URL** | Login e Cliente usam `react-hook-form` + `zodResolver`; nas 6 telas pós-beta, extrair `validar*` puro facilitou testar conversões (reais→centavos, datas, SKU) sem DOM; `useSearchParams` preserva busca e página ao navegar | Estado de filtro só em memória (perde ao voltar da edição) | `ClienteFormPage.tsx`, `features/*/formulario.ts` |
+| W10 | **Suíte rápida em Node (`Vitest + MSW + Zod`)**: 24 suítes e 160 testes | Cobre regras de formulário, formatação, cálculo de progresso/Score, frescor, massa fictícia (`data.test.ts`, 54 testes) e contrato completo dos handlers MSW (`handlers.test.ts`, 15 testes), somado a teste manual no navegador contra a API real | Playwright/Cypress e suítes pesadas de DOM para cada tabela | `apps/web/src/**/*.test.ts`, #30 |
 
-Pendências conhecidas do painel (de `docs/09`): **mostrar as Fotos** da auditoria (a API as guarda em `.storage/`). Perguntas prováveis: por que polling e não websocket; como o painel garante que um Coordenador vê só a própria Equipe. `A CONFIRMAR`: respostas do Guilherme.
+### Decidido versus implementado no web
+
+| Decidido (#18, #19, #30) | Implementado | Motivo |
+|---|---|---|
+| `react-hook-form` em todos os formulários (#18) | **Híbrido**: `react-hook-form` em Login e Cliente (Beta); `useState` + funções puras `features/*/formulario.ts` com Zod nas 6 telas do Pós-Beta | Nas telas com modais e conversões numéricas (Metas, Produtos, Materiais/Comodatos, Usuários), isolar validadores puros simplificou o código e permitiu testar todas as regras direto em Node |
+| `Vitest + Testing Library + MSW` (#30) | **`Vitest + MSW + Zod` em Node** (sem `@testing-library/react`) + verificação no navegador contra a API real | Toda regra de negócio, filtro, máscara e contrato HTTP foi extraída das páginas `.tsx` para módulos `.ts` testáveis sem JSDOM |
+| Exibir Fotos da Auditoria de PDV no painel (`docs/09`) | **Pendente**: o detalhe da rota mostra estado, horário, distância/justificativa da Flag fora do raio e desfecho, sem galeria de Fotos | A API já grava as Fotos em `.storage/`, mas a visualização no painel ficou fora do corte até o congelamento |
+| Ajuste de Parâmetros do sistema pelo Administrador (`UC19`) | **Só via banco/seed** (`system_settings`: raio de 100 m e pesos 50/30/20) | Não entrou endpoint nem tela de edição na N2; o menu do Administrador cobre Usuários, Produtos e Materiais/Comodatos |
+
+### Perguntas prováveis (web)
+
+- *Por que polling de 30 s e não WebSocket ou SSE?* Porque o Vendedor trabalha local-first (inclusive offline) e envia pela fila: na prática, atualizar em até 30 s no painel entrega visibilidade de ~1 min ponta a ponta sem manter conexões abertas no servidor nem estourar a cota gratuita do banco quando a aba está em segundo plano (`refetchIntervalInBackground: false`).
+- *Como o painel garante que o Coordenador A não vê dados da Equipe B?* O painel adapta o menu e exibe avisos de somente leitura para boa experiência, mas **toda filtragem de Equipe acontece no servidor** (`apps/api/src/access/scope.ts`) a partir do JWT. Mesmo chamando a URL manualmente, a API filtra por `coordinatorId` ou responde `403`.
+- *Como desenvolveram o painel inteiro antes da API ficar pronta sem quebrar na integração?* Os handlers do MSW (`src/mocks/handlers.ts`) e o `apiFetch` usam os mesmos schemas Zod de `@axis/contracts` que o Fastify usa no backend, com 15 testes de integração verificando cada rota simulada contra o contrato. Quando o PR #101 completou a API real, bastou `VITE_USE_MOCKS=false`.
+- *Por que só Login e Clientes usam `react-hook-form` e as demais telas usam `useState`?* Na Beta começamos com `react-hook-form` + `zodResolver`; nas ondas pós-beta optamos por `useState` + funções puras `validar*` em `features/*/formulario.ts`, o que deixou as transformações (reais para centavos, regras condicionais de perfil/comodato) 100 % testáveis em Vitest sem montar DOM.
+- *Qual é o trade-off de salvar o token no `localStorage`?* É vulnerável se houver XSS, risco assumido e documentado (#20 e README do web): o painel não injeta HTML bruto (`dangerouslySetInnerHTML`), o React escapa toda saída, o token expira em 8 h sem refresh e qualquer `401` limpa a sessão e o cache do TanStack Query.
 
 ## Como usar este arquivo no ensaio da arguição
 
