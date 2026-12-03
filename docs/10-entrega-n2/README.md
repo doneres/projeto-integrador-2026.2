@@ -1,6 +1,9 @@
-# Entrega N2: material para a documentação
+# Entrega N2: relatório final e material de apoio
 
-Rascunhos para a documentação final (04/12) e a banca (07–11/12). Cada arquivo diz **o que veio de evidência do repositório** e **o que só o grupo sabe e precisa preencher**. Nada aqui foi inventado: onde não há registro, o campo está marcado como `PREENCHER`.
+- **Relatório Técnico Final (PDF):** [`PI2026-2_AXIS_N2.pdf`](./PI2026-2_AXIS_N2.pdf)
+- **Release oficial (PDF + APK instalável):** [AXIS v1.0.0-n2](https://github.com/doneres/projeto-integrador-2026.2/releases/tag/v1.0.0-n2)
+
+Material de base e evidências levantadas para a documentação final (04/12) e a banca (07–11/12).
 
 | # | Item pedido | Arquivo | Situação |
 |---|---|---|---|

@@ -40,6 +40,7 @@ O sistema é dividido em duas frentes: um **painel web**, usado pela gestão par
 | [Fluxo de Trabalho](./06-fluxo-de-trabalho/README.md) | Como criar branch, commitar e abrir PR | ✅ Pronto |
 | [Protótipo Navegável](./08-prototipo/README.md) | Protótipo do app mobile no Figma e fluxo de navegação | ✅ Pronto |
 | [Roteiro de Demonstração](./09-roteiro-demonstracao/README.md) | Cenários da banca ligados aos dados do seed, reset + seed, plano B e regra de "tempo real" (spec #52) | ✅ Pronto (ensaiado em Android real Xiaomi 11T) |
+| [Relatório Técnico Final — N2 (PDF)](./10-entrega-n2/PI2026-2_AXIS_N2.pdf) | Documento oficial consolidado da entrega N2 (`PI2026-2_AXIS_N2.pdf`) | ✅ Pronto |
 | [Material da Entrega N2](./10-entrega-n2/README.md) | Prints, APK em celular físico, cortes de escopo, testes, uso de IA e decisões técnicas por frente | ✅ Pronto |
 
 ## Como Contribuir com a Documentação
