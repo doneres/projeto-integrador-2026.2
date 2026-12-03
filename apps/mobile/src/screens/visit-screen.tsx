@@ -3,6 +3,7 @@ import { ActivityIndicator, ScrollView, Text, View } from 'react-native'
 import { Button } from '@/components/button'
 import { Notice } from '@/components/notice'
 import { SyncChip } from '@/components/sync-chip'
+import { VisitMap } from '@/components/visit-map'
 import { VISIT_STATUS_LABEL } from '@/components/visit-row'
 import { useSession } from '@/hooks/session'
 import { useVisitActions } from '@/hooks/use-visit-actions'
@@ -29,6 +30,12 @@ function VisitBody({ context }: { context: VisitContext }) {
   const outOfRadius = checkInData
     ? Boolean(checkInData.justification)
     : display.checkInStatus === 'out_of_radius'
+  // O que foi feito no aparelho vale mais que o snapshot (que só traz o check-in depois da releitura).
+  const checkInPoint = checkInData
+    ? { latitude: checkInData.latitude, longitude: checkInData.longitude }
+    : display.checkInLatitude !== null && display.checkInLongitude !== null
+      ? { latitude: display.checkInLatitude, longitude: display.checkInLongitude }
+      : null
 
   return (
     <ScrollView className="flex-1 bg-background" contentContainerClassName="gap-4 px-6 py-8">
@@ -51,6 +58,13 @@ function VisitBody({ context }: { context: VisitContext }) {
         </Text>
         <SyncChip state={sync} />
       </View>
+
+      <VisitMap
+        customerName={customer.tradeName}
+        customer={{ latitude: customer.latitude, longitude: customer.longitude }}
+        radiusMeters={context.radiusMeters}
+        checkIn={checkInPoint}
+      />
 
       <CheckInSection
         actions={actions}

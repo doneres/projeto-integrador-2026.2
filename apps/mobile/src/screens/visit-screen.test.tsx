@@ -63,6 +63,22 @@ async function renderVisit(position: Position = atCustomer) {
 }
 
 describe('VisitScreen', () => {
+  it('mostra o mapa com o raio do check-in do snapshot', async () => {
+    await renderVisit()
+    expect(screen.getByRole('header', { name: 'Localização' })).toBeOnTheScreen()
+    expect(screen.getByText(/Raio do check-in: 100 m/)).toBeOnTheScreen()
+  })
+
+  it('o marcador do check-in aparece na hora, sem esperar a releitura da rota', async () => {
+    await renderVisit()
+    expect(screen.getAllByTestId('Marker', { includeHiddenElements: true })).toHaveLength(1)
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Fazer check-in na Visita' }))
+
+    await waitFor(() => expect(screen.getByText(/No local/)).toBeOnTheScreen())
+    expect(screen.getAllByTestId('Marker', { includeHiddenElements: true })).toHaveLength(2)
+  })
+
   it('Visita pendente mostra só o check-in', async () => {
     await renderVisit()
     expect(screen.getByRole('button', { name: 'Fazer check-in na Visita' })).toBeOnTheScreen()
