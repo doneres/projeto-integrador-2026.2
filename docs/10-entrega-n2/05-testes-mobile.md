@@ -7,7 +7,7 @@
 | Ferramentas | Jest (`jest-expo`) + React Native Testing Library; lint e formatação com Biome |
 | Suítes / testes | **35 suítes, 288 testes, todos passando** |
 | Como rodar | `pnpm --filter @axis/mobile test` (ou `pnpm test` na raiz); `pnpm lint`; `pnpm typecheck` |
-| CI | Job único com Postgres; roda lint, tipos, testes e build em todo PR para a `main`; merge exige CI verde + 1 aprovação |
+| CI | Job único com Postgres; roda lint, tipos, testes e build em todo PR para a `main`; o `CONTRIBUTING.md` pede 1 aprovação, mas a regra da `main` no GitHub **não exige aprovação nem CI verde** (conferido em 03/12) |
 | Meta de cobertura | Nenhuma (decisão da #30); PR que mexe em RN, sync ou contrato **exige teste** |
 | Testes manuais | GPS, câmera e TalkBack em checklist manual (#30); ver [02](02-apk-e-dispositivo-fisico.md) |
 

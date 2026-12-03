@@ -19,7 +19,7 @@ O roteiro do pitch da N1 prometeu para a N2 a "validação de APK em dispositivo
 | Assinatura | keystore de **debug** do Expo (serve para a banca; não serve para loja) |
 | SHA-1 do certificado | `5E:8F:16:06:2E:A3:CD:2C:4A:0D:54:78:76:BA:A6:F3:8C:AB:F6:25` (cadastrado na restrição da chave do Google Maps) |
 | Chave do Google Maps | restrita a *Maps SDK for Android* + pacote + SHA-1; **fica no EAS/ambiente, nunca no repositório** |
-| Onde está | `PREENCHER`: link de download para a banca (Release do GitHub ou Drive do grupo) |
+| Onde está | Enviado ao grupo da equipe em 03/12 |
 | Build no EAS | `e7555447…` **concluído** em 02/12, perfil `preview`, assinado com o keystore do EAS. Compilado do commit `cb61456`: **não tem** a correção do marcador do check-in (`9743f5b`) e **não foi testado** |
 
 ### Como foi gerado

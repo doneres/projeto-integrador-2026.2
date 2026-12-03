@@ -14,7 +14,7 @@ Cada decisão segue o mesmo formato, para ensaiar a defesa: **o que decidimos**,
 | **Local-first com fila de envio** no app | O offline (RF14) é o requisito de maior risco; um só caminho (online e offline iguais) mantém o modo offline testado em todo uso | Mutations persistidas do TanStack Query (estado em um blob, `maxAge` de 24 h, podem perder ação se o app for morto) | ADR 0002, #27 |
 | **Servidor vence nos dados mestres**; escritas por `PUT` com UUID v7 do aparelho | Reenviar nunca duplica; recusa do servidor trava só a Visita | `POST` com Idempotency-Key | #27, README do app |
 | **Teste proporcional ao risco** e CI único | Backend com Postgres real; web com MSW validado contra o contrato; mobile com Jest + RNTL; GPS/câmera/TalkBack em checklist | Meta de cobertura; e2e | #30 |
-| **Fluxo**: branch protegida, Conventional Commits, PR com CI verde + 1 aprovação | Rastreabilidade e revisão por pares | Commit direto na `main` | `CONTRIBUTING.md` |
+| **Fluxo**: mudança na `main` só por Pull Request, Conventional Commits, CI em todo PR (o `CONTRIBUTING.md` pede 1 aprovação; o GitHub não obriga) | Rastreabilidade | Commit direto na `main` | `CONTRIBUTING.md` |
 
 ## Mobile (João Victor)
 
