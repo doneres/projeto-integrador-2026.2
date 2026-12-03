@@ -32,7 +32,7 @@ O sistema é dividido em duas frentes: um **painel web**, usado pela gestão par
 | Documento | Descrição | Status |
 |---|---|---|
 | [Visão e Escopo](./01-visao-escopo/README.md) | Objetivo, problema resolvido, escopo do MVP | Em andamento |
-| [Requisitos](./02-requisitos/funcionais.md) | Requisitos funcionais e não funcionais | Em revisão (PR #16) |
+| [Requisitos](./02-requisitos/README.md) | Requisitos funcionais, não funcionais, regras de negócio e R1–R14 | ✅ Pronto |
 | [Casos de Uso](./03-casos-de-uso/casos-de-uso.md) | Atores, diagrama e descrição dos casos de uso por ator (#7) | ✅ Pronto |
 | [Diagrama de Classes](./03-casos-de-uso/classes.md) | Entidades do domínio e relacionamentos (#8) | ✅ Pronto |
 | [Diagramas de Sequência](./03-casos-de-uso/sequencia.md) | Check-in, Prospecção e a Visita chegando ao painel (#9) | ✅ Pronto |

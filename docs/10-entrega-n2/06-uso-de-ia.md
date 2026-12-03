@@ -2,23 +2,24 @@
 
 A seção 9.1 pede as **finalidades** de uso de IA. Só cada integrante sabe para que usou. Este arquivo traz (a) o que o **histórico do git** mostra, que é evidência objetiva, e (b) um **modelo por integrante** para preencher. **Não declare mais nem menos do que de fato houve:** o git mostra só o que deixou rastro.
 
-## (a) Rastros de IA no repositório (git, 02/12/2026)
+## (a) Rastros de IA no repositório (git, 03/12/2026)
 
-Contagem de commits sem merge, por autor, com o trailer `Co-Authored-By` de IA:
+Contagem de commits sem merge na `main` (`6d8dc10`), por autor, com o trailer `Co-Authored-By` de IA:
 
 | Autor (git) | Commits | Com trailer de Claude (Claude Code) | Com trailer do Copilot Autofix |
 |---|---:|---:|---:|
-| jvfsccp (João Victor) | 36 | 35 | 0 |
+| jvfsccp (João Victor) | 38 | 37 | 0 |
 | Guilherme Breder | 21 | 5 | 0 |
 | Douglas Cavalcanti | 22 + 3 | 3 + 3 | 4 |
 | `copilot-swe-agent[bot]` | 2 | n/a (o autor do commit é o bot; coautor registrado: jvfsccp) | n/a |
 
 Observações:
 
+- No total da `main` em 03/12, **48 commits** trazem o trailer do Claude e **4** o do `Copilot Autofix`.
 - O trailer só existe quando a ferramenta o escreveu. **A ausência dele não prova que não houve uso**, e a presença não diz *para quê*.
 - Os commits `fix: include required active field in session fixture and user mapper` (12/11) e outro têm como **autor o agente de código do Copilot** (`copilot-swe-agent[bot]`); vale dizer isso na declaração.
 - O `Copilot Autofix` apareceu em 4 commits como coautor (correções sugeridas pelo GitHub em revisão de código).
-- Os modelos vistos nos trailers: Claude Sonnet 5.5 (34 commits) e Claude Opus 5.5 (13).
+- Os modelos vistos nos trailers: Claude Sonnet 5.5 e Claude Opus 5.5.
 - As skills de método (grilling, domain-modeling, research, to-spec, to-tickets) são citadas na #18 como forma de **conduzir a especificação**; ver o que cada um fez com elas.
 
 ## (b) Modelo por integrante
@@ -60,9 +61,9 @@ Preenchido em 03/12. Embora apenas 5 dos 21 commits da frente web tragam o trail
 
 | Finalidade | Ferramenta / modelo | Onde (arquivos, PRs, issues) | Como validei o resultado |
 |---|---|---|---|
-| Fatiamento de escopo e prototipação inicial | Claude | Roteiro/mockups da N1, fluxo navegável inicial e proposta de corte beta/pós-beta do painel web (#19) | Revisão e aprovação do grupo registradas na issue #19 |
-| Geração de código | Claude Code (`Claude Opus 5.5`) e Claude | Setup do monorepo (`pnpm` + Biome), pacote inicial `@axis/contracts`, migração para o contrato em inglês (#57) e todas as telas do painel web: login/layout, clientes e CEP (#80), rotas (#86), dashboard (#87), polling de 30 s e frescor (#88), prospecções (#89), produtos (#90), materiais e comodatos (#91), metas e Score RN02 (#91) e usuários (#92) | Checagem estrita de tipos (`tsc -b`), Biome (`pnpm lint`), suíte Vitest e conferência manual das telas no navegador |
-| Geração de testes automatizados | Claude Code e Claude | Schemas compartilhados em `packages/contracts` (15 suítes, 159 testes) e testes do painel em `apps/web` (24 suítes, 160 testes: validadores puros `formulario.test.ts`, cliente HTTP/Problem Details, consulta viva, CEP com fallback e handlers MSW contra o contrato) | Execução local (`pnpm test`) e CI verde nos PRs |
+| Fatiamento de escopo e prototipação inicial | Claude | Roteiro/mockups da N1 (#33), fluxo navegável inicial (#34) e proposta de corte beta/pós-beta do painel web (#19) | Revisão e aprovação do grupo registradas na issue #19 |
+| Geração de código | Claude Code (`Claude Opus 5.5`) e Claude | Setup do monorepo, pacote `@axis/contracts`, painel inicial, clientes e CEP (#47), migração para o contrato em inglês e proxy da API (#80), rotas (#82), dashboard (#86), polling de 30 s e frescor (#87), prospecções (#88), produtos (#89), materiais e comodatos (#90), metas e Score RN02 (#91) e usuários (#92) | Checagem estrita de tipos (`tsc -b`), Biome (`pnpm lint`), suíte Vitest e conferência manual das telas no navegador |
+| Geração de testes automatizados | Claude Code e Claude | Schemas compartilhados em `packages/contracts` (15 suítes, 159 testes) e testes do painel em `apps/web` (24 suítes, 160 testes: validadores puros `formulario.test.ts`, cliente HTTP/Problem Details, consulta viva, CEP com fallback e handlers MSW contra o contrato) | Execução local (`pnpm test`) e CI verde nos PRs (#47, #80, #82, #86 a #92) |
 | Revisão de diffs, auditoria cruzada e verificação E2E | Google Antigravity e Claude | Revisão de diffs antes de abrir PR, auditoria cruzada entre código, requisitos R1–R14 e documentação da N2, e bateria ponta a ponta no navegador com os 4 perfis contra a API real pós-#101 | Correção de overflow responsivo na barra de filtros de `/usuarios` e conferência de 0 erros HTTP/console com o seed `demo` |
 | Redação e atualização de documentação | Claude e Google Antigravity | `apps/web/README.md` e seções da frente web em `docs/10-entrega-n2/` (`04`, `06` e `07`) | Conferência linha a linha contra `apps/web/package.json` e `apps/web/src/` |
 
