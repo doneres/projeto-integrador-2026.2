@@ -61,6 +61,5 @@ Cada passo da Visita é gravado no aparelho e enviado por uma **fila em ordem** 
 | Item | Situação |
 |---|---|
 | Tela de Metas / Score | **Não existe no app** (existe só o hook `useSellerScore`). Declarar na banca. |
-| Foto da auditoria | Funciona no código e nos testes; não capturei porque o emulador não tem câmera real. Fazer no celular físico. |
-| Modo avião e erro de envio | Cobertos por testes (`outbox`, `send-queue`); ensaiar no celular. |
+| Foto da auditoria e modo avião em aparelho real | Verificados em **03/12** no **Xiaomi 11T (Android 14)**: foto capturada pela câmera (~211 KB JPEG em `.storage/photos/visits/`), Pedido e check-out em modo avião com sincronização ao religar o Wi-Fi (print em [02-apk-e-dispositivo-fisico.md](02-apk-e-dispositivo-fisico.md)). |
 | Rota desenhada no mapa | Decidida como pós-beta (#29); hoje há só a prévia do Cliente e o botão Navegar. |

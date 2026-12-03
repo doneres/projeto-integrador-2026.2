@@ -4,8 +4,8 @@ Rascunhos para a documentação final (04/12) e a banca (07–11/12). Cada arqui
 
 | # | Item pedido | Arquivo | Situação |
 |---|---|---|---|
-| 1 | Prints das telas e descrição dos fluxos | [01-telas-e-fluxos.md](01-telas-e-fluxos.md) | **Pronto.** 8 prints reais do APK de release, capturados em 02/12. |
-| 2 | APK/AAB e teste em celular físico (item 1 da N2) | [02-apk-e-dispositivo-fisico.md](02-apk-e-dispositivo-fisico.md) | APK **gerado e testado no emulador**. **Celular físico: não testado.** Há checklist. |
+| 1 | Prints das telas e descrição dos fluxos | [01-telas-e-fluxos.md](01-telas-e-fluxos.md) | **Pronto.** 8 prints do emulador (02/12) + print do APK no Xiaomi 11T (03/12). |
+| 2 | APK/AAB e teste em celular físico (item 1 da N2) | [02-apk-e-dispositivo-fisico.md](02-apk-e-dispositivo-fisico.md) | **Pronto.** APK `axis-release.apk` testado no emulador (02/12) e em celular físico **Xiaomi 11T, Android 14** (03/12). |
 | 3 | Sessões de usabilidade (09 a 13/11) | [03-sessoes-de-usabilidade.md](03-sessoes-de-usabilidade.md) | **Pronto.** Registra que não houve sessões externas (R11 parcial), lista as garantias da RNF03 e o roteiro proposto. |
 | 4 | Cortes de escopo da #18 até o congelamento | [04-cortes-de-escopo.md](04-cortes-de-escopo.md) | **Pronto**, a partir da #18 e dos tickets que ela indexa. |
 | 5 | Testes do mobile, bugs e correções | [05-testes-mobile.md](05-testes-mobile.md) | **Pronto** (inventário e bugs vêm do código e do `git log`). |
@@ -14,8 +14,8 @@ Rascunhos para a documentação final (04/12) e a banca (07–11/12). Cada arqui
 
 ## O que depende do grupo (por ordem de prazo)
 
-1. **Testar o APK em um celular Android** e registrar o resultado (arquivo 02). É a pendência mais visível do item 1 da N2.
-2. **Douglas confirmar ou ajustar** o próprio uso de IA (arquivo 06) e a seção de backend (arquivo 07).
+1. **Douglas confirmar ou ajustar** o próprio uso de IA (arquivo 06) e a seção de backend (arquivo 07).
+2. **No dia da banca:** ajustar `SEED_DEMO_LATITUDE`/`SEED_DEMO_LONGITUDE` para a sala da apresentação para demonstrar o Check-in No Local no celular físico.
 
 ## Pontos de atenção que apareceram ao levantar este material
 
