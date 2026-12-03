@@ -725,8 +725,11 @@ export function UsuariosPage() {
 
       {/* Filtros e Busca */}
       <section aria-label="Filtros de usuários" className="rounded-lg border border-border p-4">
-        <form onSubmit={buscar} className="grid grid-cols-1 gap-3 md:grid-cols-6 items-end">
-          <div className="md:col-span-2">
+        <form
+          onSubmit={buscar}
+          className="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 xl:grid-cols-6"
+        >
+          <div className="sm:col-span-2">
             <Campo
               rotulo="Buscar por nome, e-mail ou matrícula"
               name="search"
@@ -762,8 +765,8 @@ export function UsuariosPage() {
             />
           </div>
 
-          <div className="flex gap-2">
-            <div className="flex-1">
+          <div className="flex flex-wrap items-end gap-2">
+            <div className="min-w-32 flex-1">
               <CampoSelecao
                 rotulo="Ordem"
                 name="order"
@@ -771,9 +774,7 @@ export function UsuariosPage() {
                 opcoes={OPCOES_DIRECAO}
               />
             </div>
-            <Botao type="submit" className="self-end">
-              Buscar
-            </Botao>
+            <Botao type="submit">Buscar</Botao>
           </div>
         </form>
 
