@@ -40,6 +40,7 @@ O sistema é dividido em duas frentes: um **painel web**, usado pela gestão par
 | [Fluxo de Trabalho](./06-fluxo-de-trabalho/README.md) | Como criar branch, commitar e abrir PR | ✅ Pronto |
 | [Protótipo Navegável](./08-prototipo/README.md) | Protótipo do app mobile no Figma e fluxo de navegação | ✅ Pronto |
 | [Roteiro de Demonstração](./09-roteiro-demonstracao/README.md) | Cenários da banca ligados aos dados do seed, reset + seed, plano B e regra de "tempo real" (spec #52) | Em andamento (ambiente: notebook + APK; falta ensaiar em Android real) |
+| [Material da Entrega N2](./10-entrega-n2/README.md) | Prints, APK, cortes de escopo, testes, uso de IA e decisões técnicas por frente | Em fechamento |
 
 ## Como Contribuir com a Documentação
 
